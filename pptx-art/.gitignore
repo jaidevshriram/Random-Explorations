@@ -1,0 +1,6 @@
+data/
+runs/
+eval/*/
+out/
+*.pptx
+__pycache__/
