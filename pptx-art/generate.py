@@ -11,7 +11,7 @@ import sys
 import time
 
 import torch
-from transformers import AutoModelForCausalLM, AutoTokenizer
+from transformers import AutoModelForCausalLM, AutoTokenizer, StoppingCriteria, StoppingCriteriaList
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from pptart.dsl import compile_dsl, parse  # noqa: E402
@@ -32,6 +32,34 @@ def load_model(adapter=None, merge=True):
     return tok, model
 
 
+class RunawayLineStop(StoppingCriteria):
+    """Stop a sequence whose current line exceeds max_chars (degenerate repetition
+    inside one freeform path). Training data lines are <= 765 chars."""
+
+    def __init__(self, tok, prompt_len, max_chars=800):
+        self.tok, self.prompt_len, self.max_chars = tok, prompt_len, max_chars
+
+    def __call__(self, input_ids, scores, **kw):
+        out = []
+        for row in input_ids:
+            tail = self.tok.decode(row[max(self.prompt_len, len(row) - 400):], skip_special_tokens=True)
+            cur = tail.rsplit("\n", 1)[-1]
+            out.append(len(cur) > self.max_chars or (len(cur) >= len(tail) and len(row) - self.prompt_len > 400))
+        return torch.tensor(out, dtype=torch.bool, device=input_ids.device)
+
+
+def clean_output(s):
+    """Drop a truncated last line (no newline after it and unparsable)."""
+    from pptart.dsl import parse_line
+    lines = s.split("\n")
+    if lines:
+        try:
+            parse_line(lines[-1])
+        except Exception:
+            lines = lines[:-1]
+    return "\n".join(l for l in lines if len(l) <= 800)
+
+
 def chat(tok, prompt, system=None):
     msgs = ([{"role": "system", "content": system}] if system else []) + [{"role": "user", "content": prompt}]
     return tok.apply_chat_template(msgs, tokenize=False, add_generation_prompt=True, enable_thinking=False)
@@ -50,11 +78,12 @@ def generate(tok, model, prompts, n=1, temperature=0.8, top_p=0.95, max_new_toke
         enc = tok(texts, return_tensors="pt", padding=True, add_special_tokens=False)
         gen = model.generate(**enc, do_sample=temperature > 0, temperature=temperature if temperature > 0 else None,
                              top_p=top_p if temperature > 0 else None, max_new_tokens=max_new_tokens,
-                             pad_token_id=tok.pad_token_id, eos_token_id=tok.convert_tokens_to_ids("<|im_end|>"))
+                             pad_token_id=tok.pad_token_id, eos_token_id=tok.convert_tokens_to_ids("<|im_end|>"),
+                             stopping_criteria=StoppingCriteriaList([RunawayLineStop(tok, enc["input_ids"].shape[1])]))
         for (i, _), g in zip(chunk, gen[:, enc["input_ids"].shape[1]:]):
             s = tok.decode(g, skip_special_tokens=True)
             s = re.sub(r"<think>.*?</think>", "", s, flags=re.S).strip()
-            outs[i].append(s)
+            outs[i].append(clean_output(s))
     return outs
 
 

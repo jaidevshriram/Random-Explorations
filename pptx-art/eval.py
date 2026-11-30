@@ -50,8 +50,8 @@ def main():
         from generate import generate, load_model
         tok, model = load_model(a.adapter)
         system = BASELINE_SYSTEM if a.baseline else None
-        samples = generate(tok, model, [p for _, p, _ in items], n=a.n, temperature=a.temperature,
-                           system=system, max_new_tokens=1700)
+        samples = generate(tok, model, [p for _, p, _ in items], n=a.n, temperature=a.temperature, batch_size=8,
+                           system=system, max_new_tokens=1600)
 
     recs, pptxs = [], []
     for i, ((split, prompt, _), ss) in enumerate(zip(items, samples)):
