@@ -28,9 +28,14 @@ def main():
     ap.add_argument("--seed", type=int, default=1234)
     ap.add_argument("--extra", nargs="*", default=[], help="extra JSONL files with prompt/dsl records (e.g. painting fits)")
     ap.add_argument("--extra-max-tok", type=int, default=1800)
+    ap.add_argument("--include", nargs="*", default=None, help="only generators with these name prefixes")
+    ap.add_argument("--exclude", nargs="*", default=[], help="skip generators with these name prefixes")
+    ap.add_argument("--extra-limit", type=int, default=0, help="use at most this many records per extra file")
     a = ap.parse_args()
     tok = AutoTokenizer.from_pretrained("Qwen/Qwen3-0.6B")
-    names = sorted(REGISTRY)
+    names = sorted(k for k in REGISTRY
+                   if (a.include is None or any(k.startswith(p) for p in a.include))
+                   and not any(k.startswith(p) for p in a.exclude))
     weights = [REGISTRY[k][1] for k in names]
     rng = random.Random(a.seed)
     seen, recs, stats = set(), [], {}
@@ -65,7 +70,10 @@ def main():
         st["tok"] += n
         recs.append({"prompt": prompt, "dsl": dsl, "gen": name, "seed": seed, "ntok": n})
     for fn in a.extra:
-        for line in open(fn):
+        lines = open(fn).readlines()
+        if a.extra_limit:
+            lines = random.Random(a.seed).sample(lines, min(a.extra_limit, len(lines)))
+        for line in lines:
             r = json.loads(line)
             shapes, errs = parse(r["dsl"])
             n = len(tok(r["dsl"])["input_ids"])
