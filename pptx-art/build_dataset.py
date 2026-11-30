@@ -26,6 +26,8 @@ def main():
     ap.add_argument("--max-tok", type=int, default=1600)
     ap.add_argument("--out", default="data")
     ap.add_argument("--seed", type=int, default=1234)
+    ap.add_argument("--extra", nargs="*", default=[], help="extra JSONL files with prompt/dsl records (e.g. painting fits)")
+    ap.add_argument("--extra-max-tok", type=int, default=1800)
     a = ap.parse_args()
     tok = AutoTokenizer.from_pretrained("Qwen/Qwen3-0.6B")
     names = sorted(REGISTRY)
@@ -62,6 +64,20 @@ def main():
         st["ok"] += 1
         st["tok"] += n
         recs.append({"prompt": prompt, "dsl": dsl, "gen": name, "seed": seed, "ntok": n})
+    for fn in a.extra:
+        for line in open(fn):
+            r = json.loads(line)
+            shapes, errs = parse(r["dsl"])
+            n = len(tok(r["dsl"])["input_ids"])
+            st = stats.setdefault(r.get("gen", "extra"), {"ok": 0, "err": 0, "long": 0, "dup": 0, "tok": 0})
+            if errs or n > a.extra_max_tok:
+                st["err" if errs else "long"] += 1
+                continue
+            st["ok"] += 1
+            st["tok"] += n
+            r["ntok"] = n
+            recs.append(r)
+    names = sorted(stats)
     rng.shuffle(recs)
     os.makedirs(a.out, exist_ok=True)
     val, train = recs[:a.val], recs[a.val:]
