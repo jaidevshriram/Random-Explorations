@@ -10,9 +10,20 @@ import os
 import random
 import time
 
+import ctypes
+import resource
+
 import torch
 from peft import LoraConfig, PeftModel, get_peft_model
 from transformers import AutoModelForCausalLM, AutoTokenizer
+
+_libc = ctypes.CDLL("libc.so.6")
+
+
+def _rss_gb():
+    with open("/proc/self/statm") as f:
+        return int(f.read().split()[1]) * resource.getpagesize() / 1e9
+
 
 BASE = os.environ.get("PPTART_BASE", "Qwen/Qwen3-0.6B")
 
@@ -158,15 +169,17 @@ def main():
         opt.step()
         opt.zero_grad(set_to_none=True)
         step += 1
+        _libc.malloc_trim(0)  # CPU allocator fragments with variable-length steps; hand memory back
         el = time.time() - t0
         seen_tok += ntok
-        rec = {"step": step, "loss": loss_sum / tot_tok, "lr": lr_at(step - 1), "tok": ntok, "elapsed": el}
+        rec = {"step": step, "loss": loss_sum / tot_tok, "lr": lr_at(step - 1), "tok": ntok, "elapsed": el,
+               "rss_gb": round(_rss_gb(), 2)}
         if step % a.eval_every == 0 or step == total_steps:
             rec["val_loss"] = evaluate()
         log.write(json.dumps(rec) + "\n")
         log.flush()
         print(f"step {step}/{total_steps} loss {rec['loss']:.4f} lr {rec['lr']:.2e} "
-              f"{seen_tok / max(1e-6, el):.0f} tok/s, {el / 60:.1f} min"
+              f"{seen_tok / max(1e-6, el):.0f} tok/s, {el / 60:.1f} min, rss {rec['rss_gb']}GB"
               + (f" val {rec['val_loss']:.4f}" if "val_loss" in rec else ""), flush=True)
         if step % a.save_every == 0 or step == total_steps:
             save("last")
