@@ -100,6 +100,7 @@ def main():
     ap.add_argument("--n", type=int, default=1)
     ap.add_argument("--temperature", type=float, default=0.8)
     ap.add_argument("--rerank", action="store_true")
+    ap.add_argument("--batch-size", type=int, default=8)
     a = ap.parse_args()
     prompts = list(a.prompts)
     if a.file:
@@ -107,7 +108,7 @@ def main():
     os.makedirs(a.out, exist_ok=True)
     tok, model = load_model(a.adapter)
     t = time.time()
-    outs = generate(tok, model, prompts, n=a.n, temperature=a.temperature)
+    outs = generate(tok, model, prompts, n=a.n, temperature=a.temperature, batch_size=a.batch_size)
     print(f"generated {len(prompts) * a.n} samples in {time.time() - t:.0f}s")
     from pptart.render import render_pngs
     for p, samples in zip(prompts, outs):
