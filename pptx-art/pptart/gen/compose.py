@@ -880,7 +880,9 @@ def d_lighthouse(sc, x, y, h):
         y -= 8
         where = "on the rocks"
     lit = sc.night or sc.tod == "storm"
-    LS.lighthouse(c, x, y, h / 1.25, lit)
+    k = h / H0
+    with c.frame(x, y, k):
+        LS.lighthouse(c, 0, 0, h / 1.25 / k, lit)
     noun = "a red and white lighthouse" if rng.random() < 0.5 else "a lighthouse"
     if lit:
         noun += rng.choice([" shining its beam", " with a bright beam of light"])
@@ -1460,9 +1462,14 @@ def draw_items(sc, items, base_len, reserve):
             else:
                 beam_to = sc.water[0] + 60
             info = d_ufo(sc, it["x"], it["y"], it["h"], beam_to=beam_to)
+        elif it["key"] in FRAMED:
+            # object drawn at a canonical size in its own local frame -> one `group` block
+            with sub.frame(it["x"], it["y"], it["h"] / H0):
+                info = SUBJECTS[it["key"]][0](sc, 0, 0, H0)
         else:
             info = SUBJECTS[it["key"]][0](sc, it["x"], it["y"], it["h"])
         sc.c = real
+        sub.close_group()
         cost = len(sub.dsl()) + 1
         if idx > 0 and (base_len + used + cost + reserve > TARGET_CHARS
                         or base_len + used + cost > MAX_CHARS - reserve - 60):
@@ -1472,6 +1479,13 @@ def draw_items(sc, items, base_len, reserve):
         it["info"], it["lines"] = info, sub.lines
         drawn.append(it)
     return drawn
+
+
+# objects that are affine in (x, y, h): drawn at height H0 inside a local frame.
+# (animals already group themselves via Rig; lighthouse/ufo reach absolute slide positions)
+FRAMED = {"cabin", "camp", "campfire", "sailboat", "windmill", "balloon", "rocket", "snowman", "pumpkin",
+          "xmas_tree", "lone_tree"}
+H0 = 100
 
 
 # ------------------------------------------------------------------ main builder

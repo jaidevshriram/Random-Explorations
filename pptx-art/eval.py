@@ -36,6 +36,8 @@ def main():
     ap.add_argument("--n-val", type=int, default=24)
     ap.add_argument("--temperature", type=float, default=0.8)
     ap.add_argument("--data", default="data")
+    ap.add_argument("--batch-size", type=int, default=8)
+    ap.add_argument("--novel-only", action="store_true")
     ap.add_argument("--out", default="eval")
     a = ap.parse_args()
     out = os.path.join(a.out, a.tag)
@@ -43,6 +45,8 @@ def main():
     val = [json.loads(l) for l in open(os.path.join(a.data, "val.jsonl"))][: a.n_val]
     novel = [l.strip() for l in open(os.path.join(HERE, "prompts_novel.txt")) if l.strip()]
     items = [("val", r["prompt"], r["dsl"]) for r in val] + [("novel", p, None) for p in novel]
+    if a.novel_only:
+        items = [it for it in items if it[0] == "novel"]
 
     if a.tag == "reference":
         samples = [[r[2]] if r[2] else [] for r in items]
@@ -50,7 +54,7 @@ def main():
         from generate import generate, load_model
         tok, model = load_model(a.adapter)
         system = BASELINE_SYSTEM if a.baseline else None
-        samples = generate(tok, model, [p for _, p, _ in items], n=a.n, temperature=a.temperature, batch_size=8,
+        samples = generate(tok, model, [p for _, p, _ in items], n=a.n, temperature=a.temperature, batch_size=a.batch_size,
                            system=system, max_new_tokens=1600)
 
     recs, pptxs = [], []

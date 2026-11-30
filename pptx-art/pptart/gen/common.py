@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import colorsys
 import math
+from contextlib import contextmanager
 import random
 
 REGISTRY = {}
@@ -156,8 +157,15 @@ def color_name(c):
 
 
 # ------------------------------------------------------------------ canvas
+_PREC = [1.0]  # rounding step for emitted numbers (0.5 inside local-frame groups)
+
+
 def _n(v):
-    return str(int(round(v)))
+    st = _PREC[0]
+    if st == 1.0:
+        return str(int(round(v)))
+    r = round(v / st) * st
+    return str(int(r)) if r == int(r) else f"{r:g}"
 
 
 class Canvas:
@@ -166,6 +174,8 @@ class Canvas:
 
     def __init__(self):
         self.lines = []
+        self.group = None      # owner (a Rig) of the currently open group ... end block
+        self._in_rig = False
 
     # attrs ---------------------------------------------------------------
     @staticmethod
@@ -194,8 +204,37 @@ class Canvas:
         return (" " + " ".join(out)) if out else ""
 
     def add(self, s):
+        if self.group is not None and not self._in_rig:
+            self.close_group()
         self.lines.append(s)
         return self
+
+    def open_group(self, owner, header):
+        """Start (or continue) a local-frame group owned by `owner`."""
+        if self.group is not owner:
+            if self.group is not None:
+                self.close_group()
+            self.lines.append(header)
+            self.group = owner
+
+    @contextmanager
+    def frame(self, x, y, s, m=False):
+        """Draw the body in a local frame (origin at x, y; unit = 1/s points) as one group."""
+        owner = object()
+        sc = f"{s:.2f}".rstrip("0").rstrip(".")
+        self.open_group(owner, f"group {_n(x)} {_n(y)} {sc}" + (" flip=h" if m else ""))
+        old, self._in_rig = _PREC[0], True
+        _PREC[0] = 0.5
+        try:
+            yield
+        finally:
+            self._in_rig, _PREC[0] = False, old
+            self.close_group()
+
+    def close_group(self):
+        if self.group is not None:
+            self.lines.append("end")
+            self.group = None
 
     # shapes --------------------------------------------------------------
     def bg(self, fill):
@@ -239,7 +278,7 @@ class Canvas:
         return self.add(t)
 
     def dsl(self):
-        return "\n".join(self.lines)
+        return "\n".join(self.lines + (["end"] if self.group is not None else []))
 
     def __len__(self):
         return len(self.lines)

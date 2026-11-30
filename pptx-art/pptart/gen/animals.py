@@ -10,7 +10,9 @@ from __future__ import annotations
 
 import math
 import re
+from contextlib import contextmanager
 
+from .common import _PREC, _n
 from .common import (A, Canvas, P, article, darken, join_list, lighten, lin, make_prompt,
                      mix, rad, register, smooth_path)
 
@@ -20,19 +22,47 @@ WHITE = "#ffffff"
 
 
 # ------------------------------------------------------------------ rig
+GROUPS = [True]  # emit characters as DSL `group X Y S [flip=h]` blocks in local coordinates
+
+
 class Rig:
-    """Local frame -> canvas. u,v local coords; (x, y) anchor; s scale; m mirror."""
+    """Local frame -> canvas. u,v local coords; (x, y) anchor; s scale; m mirror.
+
+    With GROUPS on (default) the parts are written in local coordinates inside a
+    `group` block, so a character's lines are the same wherever it is placed and
+    the compiler (and PowerPoint, as a grpSp) handles the transform. With GROUPS
+    off they are flattened to absolute slide coordinates (the original format).
+    """
 
     def __init__(self, c, x, y, s, m=False):
         self.c, self.x, self.y, self.s, self.m = c, x, y, s, m
+        self.local = GROUPS[0]
 
     def X(self, u):
-        return self.x + (-u if self.m else u) * self.s
+        return u if self.local else self.x + (-u if self.m else u) * self.s
 
     def Y(self, v):
-        return self.y + v * self.s
+        return v if self.local else self.y + v * self.s
+
+    @contextmanager
+    def _emit(self):
+        if not self.local:
+            yield
+            return
+        sc = f"{self.s:.2f}".rstrip("0").rstrip(".")
+        self.c.open_group(self, f"group {_n(self.x)} {_n(self.y)} {sc}" + (" flip=h" if self.m else ""))
+        old, self.c._in_rig = _PREC[0], True
+        _PREC[0] = 0.5
+        try:
+            yield
+        finally:
+            self.c._in_rig, _PREC[0] = False, old
 
     def _kw(self, kw):
+        if self.local:  # compiler scales widths/effects and mirrors rotations
+            if "sw" in kw:
+                kw["sw"] = max(0.5, round(kw["sw"] * 2) / 2)
+            return kw
         if "sw" in kw:
             kw["sw"] = max(1, int(round(kw["sw"] * self.s)))
         if self.m and kw.get("rot"):
@@ -43,40 +73,49 @@ class Rig:
             kw["glow"] = (max(1, kw["glow"][0] * self.s), kw["glow"][1])
         return kw
 
+    def _len(self, v):
+        return v if self.local else v * self.s
+
     def ell(self, u, v, rx, ry=None, **kw):
         ry = rx if ry is None else ry
-        self.c.ell(self.X(u), self.Y(v), rx * self.s, ry * self.s, **self._kw(kw))
+        with self._emit():
+            self.c.ell(self.X(u), self.Y(v), self._len(rx), self._len(ry), **self._kw(kw))
 
     def sh(self, preset, u, v, w, h, **kw):
         kw = self._kw(kw)
-        if self.m and preset in ("moon", "tear", "pie", "chord", "rtri", "blkarc"):
+        if self.m and not self.local and preset in ("moon", "tear", "pie", "chord", "rtri", "blkarc"):
             f = kw.get("flip") or ""
             kw["flip"] = (f.replace("h", "") if "h" in f else "h" + f) or None
-        self.c.shape_c(preset, self.X(u), self.Y(v), w * self.s, h * self.s, **kw)
+        with self._emit():
+            self.c.shape_c(preset, self.X(u), self.Y(v), self._len(w), self._len(h), **kw)
 
     def poly(self, pts, **kw):
-        self.c.poly([(self.X(u), self.Y(v)) for u, v in pts], **self._kw(kw))
+        with self._emit():
+            self.c.poly([(self.X(u), self.Y(v)) for u, v in pts], **self._kw(kw))
 
     def line(self, u1, v1, u2, v2, color=INK, width=2):
-        self.c.line(self.X(u1), self.Y(v1), self.X(u2), self.Y(v2), color=color,
-                    width=max(1, int(round(width * self.s))))
+        w = max(0.5, round(width * 2) / 2) if self.local else max(1, int(round(width * self.s)))
+        with self._emit():
+            self.c.line(self.X(u1), self.Y(v1), self.X(u2), self.Y(v2), color=color, width=w)
 
     def path(self, d, **kw):
         """d: path string in local coords, e.g. 'M -10 0 Q 0 8 10 0'."""
-        out, nums = [], []
-        for t in re.findall(r"[MLCQZ]|-?\d+(?:\.\d+)?", d):
-            if t.isalpha():
-                out.append(t)
-            else:
-                nums.append(float(t))
-                if len(nums) == 2:
-                    out.append(P(self.X(nums[0]), self.Y(nums[1])))
-                    nums = []
-        self.c.path(" ".join(out), **self._kw(kw))
+        with self._emit():
+            out, nums = [], []
+            for t in re.findall(r"[MLCQZ]|-?\d+(?:\.\d+)?", d):
+                if t.isalpha():
+                    out.append(t)
+                else:
+                    nums.append(float(t))
+                    if len(nums) == 2:
+                        out.append(P(self.X(nums[0]), self.Y(nums[1])))
+                        nums = []
+            self.c.path(" ".join(out), **self._kw(kw))
 
     def smooth(self, pts, closed=True, **kw):
-        tp = [(self.X(u), self.Y(v)) for u, v in pts]
-        self.c.path(smooth_path(tp, closed=closed), **self._kw(kw))
+        with self._emit():
+            tp = [(self.X(u), self.Y(v)) for u, v in pts]
+            self.c.path(smooth_path(tp, closed=closed), **self._kw(kw))
 
     def arc(self, u, v, w, bend, color=INK, width=3):
         """Open stroke curve from (u-w, v) to (u+w, v) bulging by `bend` (+ = down)."""

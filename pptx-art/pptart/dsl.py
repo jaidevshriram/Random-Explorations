@@ -17,6 +17,9 @@ Grammar (one statement per line, '#' at line start is a comment):
   line X1 Y1 X2 Y2 [attrs]                 stroke-only segment
   <preset> X Y W H [attrs]                 PowerPoint preset shapes (see PRESETS)
   text X Y W H "words" [size=N color=#c font=Name bold align=l|c|r]
+  group X Y S [flip=h]                     start a group: the following lines use a local
+  ...                                      frame placed at (X, Y), scaled by S, optionally
+  end                                      mirrored; becomes a PowerPoint group (grpSp)
 
   attrs:  fill=FILL  stroke=COLOR,WIDTH  rot=DEG  flip=h|v|hv  adj=A[,B,C]
           glow=RAD,COLOR  soft=RAD  shadow=BLUR,DIST,COLOR
@@ -153,6 +156,19 @@ def parse_line(line):
         line = line[: m.start()] + " " + line[m.end():]
     toks = line.split()
     kind = toks[0]
+    if kind == "end":
+        if len(toks) != 1:
+            raise DSLError("end takes no arguments")
+        return Shape("end", [], src=line)
+    if kind == "group":
+        nums = [t for t in toks[1:] if "=" not in t]
+        kv = dict(t.split("=", 1) for t in toks[1:] if "=" in t)
+        if len(nums) != 3 or set(kv) - {"flip"} or kv.get("flip", "h") != "h":
+            raise DSLError("group needs X Y S [flip=h]")
+        x, y, sc = (float(v) for v in nums)
+        if not 0 < sc <= 20:
+            raise DSLError("group scale must be in (0, 20]")
+        return Shape("group", [x, y, sc], {"flip": kv.get("flip")}, src=line)
     # split attrs (k=v or bare flags like 'bold') from geometry
     attrs, geom_toks = {}, []
     for t in toks[1:]:
@@ -261,13 +277,93 @@ def parse_path(d):
     return segs
 
 
+def _scale_attrs(a, sc, mirror):
+    a = dict(a)
+    if "stroke" in a:
+        a["stroke"] = (a["stroke"][0], min(a["stroke"][1] * sc, 200.0))
+    if "glow" in a:
+        a["glow"] = (min(a["glow"][0] * sc, 300.0), a["glow"][1])
+    if "soft" in a:
+        a["soft"] = min(a["soft"] * sc, 300.0)
+    if "shadow" in a:
+        b, d, c = a["shadow"]
+        a["shadow"] = (min(b * sc, 300.0), min(d * sc, 300.0), c)
+    if "size" in a:
+        a["size"] = max(1.0, min(a["size"] * sc, 400.0))
+    if mirror:
+        if a.get("rot"):
+            a["rot"] = -a["rot"]
+        f = a.get("flip") or ""
+        a["flip"] = (f.replace("h", "") if "h" in f else "h" + f) or None
+        if not a["flip"]:
+            del a["flip"]
+    return a
+
+
+def apply_group(s: Shape, g: Shape, gid: int) -> Shape:
+    """Map a shape written in a group's local frame to slide coordinates."""
+    gx, gy, sc = g.geom
+    m = -1.0 if g.attrs.get("flip") == "h" else 1.0
+
+    def P(u, v):
+        return gx + m * sc * u, gy + sc * v
+
+    k = s.kind
+    if k in BOX_SHAPES or k == "text":
+        x, y, w, h = s.geom
+        if w < 0:
+            x, w = x + w, -w
+        if h < 0:
+            y, h = y + h, -h
+        cx, cy = P(x + w / 2, y + h / 2)
+        geom = [cx - w * sc / 2, cy - h * sc / 2, w * sc, h * sc]
+    elif k == "ell":
+        cx, cy = P(s.geom[0], s.geom[1])
+        geom = [cx, cy, s.geom[2] * sc, s.geom[3] * sc]
+    elif k == "line":
+        geom = [*P(s.geom[0], s.geom[1]), *P(s.geom[2], s.geom[3])]
+    elif k == "poly":
+        geom = [P(u, v) for u, v in s.geom]
+    elif k == "path":
+        geom = []
+        for cmd, args in s.geom:
+            out = []
+            for i in range(0, len(args), 2):
+                out += list(P(args[i], args[i + 1]))
+            geom.append((cmd, out))
+    else:
+        raise DSLError(f"{k} not allowed in a group")
+    mirror = m < 0 and k not in ("ell", "rect", "text", "line", "poly", "path")
+    a = _scale_attrs(s.attrs, sc, mirror)
+    if m < 0 and k == "ell" and a.get("rot"):
+        a["rot"] = -a["rot"]
+    a["_grp"] = gid
+    return Shape(k, geom, a, s.text, src=s.src)
+
+
 def parse(src, strict=False):
-    """Return (shapes, errors). Invalid lines are skipped unless strict."""
+    """Return (shapes, errors). Invalid lines are skipped unless strict.
+    Shapes inside group ... end come back in slide coordinates, tagged attrs['_grp']."""
     shapes, errors = [], []
+    group, gid = None, 0
     for ln, line in enumerate(src.splitlines(), 1):
         try:
             s = parse_line(line)
-            if s is not None:
+            if s is None:
+                continue
+            if s.kind == "group":
+                if group is not None:
+                    raise DSLError("nested group")
+                group, gid = s, gid + 1
+            elif s.kind == "end":
+                if group is None:
+                    raise DSLError("end without group")
+                group = None
+            elif group is not None:
+                if s.kind == "bg":
+                    raise DSLError("bg inside group")
+                shapes.append(apply_group(s, group, gid))
+            else:
                 shapes.append(s)
         except (DSLError, ValueError, IndexError) as e:
             if strict:
@@ -445,15 +541,54 @@ NS = ('xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" '
       'xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"')
 
 
+def shape_bbox(s: Shape):
+    k = s.kind
+    if k == "ell":
+        cx, cy, rx, ry = s.geom
+        return cx - abs(rx), cy - abs(ry), cx + abs(rx), cy + abs(ry)
+    if k == "poly":
+        return segs_bbox([("M", list(p)) for p in s.geom])
+    if k == "path":
+        return segs_bbox(s.geom)
+    if k == "line":
+        x1, y1, x2, y2 = s.geom
+        return min(x1, x2), min(y1, y2), max(x1, x2), max(y1, y2)
+    x, y, w, h = s.geom
+    return min(x, x + w), min(y, y + h), max(x, x + w), max(y, y + h)
+
+
+def group_xml(members, sid):
+    boxes = [shape_bbox(m) for m in members]
+    x0, y0 = min(b[0] for b in boxes), min(b[1] for b in boxes)
+    x1, y1 = max(b[2] for b in boxes), max(b[3] for b in boxes)
+    off = f'<a:off x="{e(x0)}" y="{e(y0)}"/>'
+    ext = f'<a:ext cx="{max(1, int(e(x1 - x0)))}" cy="{max(1, int(e(y1 - y0)))}"/>'
+    kids = "".join(shape_xml(m, sid + 1 + i) for i, m in enumerate(members))
+    return (f'<p:grpSp><p:nvGrpSpPr><p:cNvPr id="{sid}" name="Group {sid}"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr>'
+            f'<p:grpSpPr><a:xfrm>{off}{ext}{off.replace("a:off", "a:chOff")}{ext.replace("a:ext", "a:chExt")}'
+            f'</a:xfrm></p:grpSpPr>{kids}</p:grpSp>')
+
+
 def slide_xml(shapes):
     bg = ""
     body, sid = [], 2
+    items = []  # shape or list of grouped shapes
     for s in shapes:
         if s.kind == "bg":
             bg = f'<p:bg><p:bgPr>{fill_xml(s.attrs["fill"])}<a:effectLst/></p:bgPr></p:bg>'
             continue
-        body.append(shape_xml(s, sid))
-        sid += 1
+        g = s.attrs.get("_grp")
+        if g is not None and items and isinstance(items[-1], list) and items[-1][0].attrs.get("_grp") == g:
+            items[-1].append(s)
+        else:
+            items.append([s] if g is not None else s)
+    for it in items:
+        if isinstance(it, list) and len(it) > 1:
+            body.append(group_xml(it, sid))
+            sid += 1 + len(it)
+        else:
+            body.append(shape_xml(it[0] if isinstance(it, list) else it, sid))
+            sid += 1
     return (f'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<p:sld {NS}><p:cSld>{bg}'
             '<p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr>'
             '<p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/>'
