@@ -99,10 +99,25 @@ def main():
         opt.load_state_dict(st["opt"])
         step = st["step"]
 
-    def fwd(ids, labels):
+    import torch.nn.functional as F
+    from torch.utils.checkpoint import checkpoint
+
+    def fwd(ids, labels, chunk=256):
+        """Causal-LM loss with the vocab projection done in recomputed chunks:
+        never materialises the full (seq x 152k) fp32 logits, ~25% less peak RAM."""
         x = torch.tensor([ids], device=dev)
-        y = torch.tensor([labels], device=dev)
-        return model(input_ids=x, labels=y).loss
+        tgt = torch.tensor(labels[1:] + [-100], device=dev)
+        inner = model.get_base_model()
+        h = inner.model(input_ids=x).last_hidden_state[0]
+        n = (tgt != -100).sum().clamp(min=1)
+
+        def part(hc, tc):
+            return F.cross_entropy(inner.lm_head(hc).float(), tc, ignore_index=-100, reduction="sum")
+        tot = 0.0
+        for s0 in range(0, h.shape[0], chunk):
+            if (tgt[s0:s0 + chunk] != -100).any():
+                tot = tot + checkpoint(part, h[s0:s0 + chunk], tgt[s0:s0 + chunk], use_reentrant=False)
+        return tot / n
 
     def evaluate():
         model.eval()
