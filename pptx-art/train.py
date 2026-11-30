@@ -14,7 +14,7 @@ import torch
 from peft import LoraConfig, PeftModel, get_peft_model
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
-BASE = "Qwen/Qwen3-0.6B"
+BASE = os.environ.get("PPTART_BASE", "Qwen/Qwen3-0.6B")
 
 
 def encode(tok, prompt, dsl):
@@ -70,7 +70,8 @@ def main():
     if a.max_steps:
         total_steps = min(total_steps, a.max_steps)
 
-    model = AutoModelForCausalLM.from_pretrained(BASE, dtype=torch.bfloat16)
+    dev = "cuda" if torch.cuda.is_available() else "cpu"
+    model = AutoModelForCausalLM.from_pretrained(BASE, dtype=torch.bfloat16).to(dev)
     ckpt = os.path.join(a.out, "last")
     state_path = os.path.join(ckpt, "state.pt")
     if os.path.exists(state_path):
@@ -99,8 +100,8 @@ def main():
         step = st["step"]
 
     def fwd(ids, labels):
-        x = torch.tensor([ids])
-        y = torch.tensor([labels])
+        x = torch.tensor([ids], device=dev)
+        y = torch.tensor([labels], device=dev)
         return model(input_ids=x, labels=y).loss
 
     def evaluate():
