@@ -57,6 +57,7 @@ def main():
     ap.add_argument("--eval-every", type=int, default=50)
     ap.add_argument("--max-steps", type=int, default=0)
     ap.add_argument("--threads", type=int, default=4)
+    ap.add_argument("--grad-ckpt", action="store_true", help="recompute activations (much lower peak RAM, ~30%% slower)")
     ap.add_argument("--init-adapter", default=None, help="start from an existing adapter (for continued training)")
     a = ap.parse_args()
     torch.set_num_threads(a.threads)
@@ -94,6 +95,9 @@ def main():
         cfg = LoraConfig(r=a.rank, lora_alpha=a.rank * 2, lora_dropout=0.0,
                          target_modules=["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"])
         model = get_peft_model(model, cfg)
+    if a.grad_ckpt:
+        model.get_base_model().gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
+        model.get_base_model().enable_input_require_grads()
     model.print_trainable_parameters()
     params = [p for p in model.parameters() if p.requires_grad]
     opt = torch.optim.AdamW(params, lr=a.lr, weight_decay=0.0, betas=(0.9, 0.99))
