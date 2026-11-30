@@ -135,6 +135,12 @@ def _sn_sky(c, rng, w, top=0, bottom=420, swirl_main=True, n_stars=None):
         if rng.random() < 0.5:
             _arc(c, tx - 4, ty + 2, r2 * 0.55, 120, 20, r2 * 0.24, A(sw[1], 85))
         info["swirl"] = (sx, sy, R)
+    # little comma-like brush swirls
+    for _ in range(1 if swirl_main else 2):
+        r = rng.uniform(26, 44)
+        a0 = rng.choice([150, 200, 330, 20])
+        _arc(c, rng.uniform(60, 760), top + rng.uniform(60, bottom - 110), r, a0, a0 + rng.uniform(140, 200), r * 0.22,
+             A(rng.choice(sw[:3]), 55))
     # moon
     mx, my = rng.uniform(800, 870), rng.uniform(top + 70, top + 95)
     c.circle(mx, my, 64, fill=rad((lighten(w["halo"], 0.5), 0), (A(w["halo"], 70), 40), (A(w["halo"], 0), 100)))
@@ -144,7 +150,7 @@ def _sn_sky(c, rng, w, top=0, bottom=420, swirl_main=True, n_stars=None):
     spots = [(90, 70), (250, 45), (330, 130), (600, 60), (700, 150), (210, 215), (780, 250), (60, 260),
              (560, 300), (900, 230)]
     rng.shuffle(spots)
-    n = n_stars or rng.randint(5, 7)
+    n = n_stars or rng.randint(5, 6)
     placed = 0
     for x, y in spots:
         if placed >= n:
@@ -155,34 +161,42 @@ def _sn_sky(c, rng, w, top=0, bottom=420, swirl_main=True, n_stars=None):
         if "swirl" in info and math.hypot(x - info["swirl"][0], y - info["swirl"][1]) < info["swirl"][2] + 30:
             continue
         r = rng.uniform(7, 10)
-        if placed < 3:
-            c.circle(x, y, r * 2.5, fill=A(w["halo"], 22), stroke=A(sw[0], 65), sw=3)
+        if placed < 2:
+            c.circle(x, y, r * 3.2, fill=rad((A(w["halo"], 60), 0), (A(sw[1], 35), 60), (A(sw[0], 0), 100)))
         c.circle(x, y, r, fill=w["star"], glow=(r * 1.6, A(w["halo"], 80)))
         placed += 1
     return info
 
 
 def _cypress(c, rng, w, x, base, top, width):
+    """Flame-like cypress: jagged polygon of upward-licking tongues plus inner strokes."""
     hw = width / 2
     hh = base - top
-    pts = [(x - hw * 0.8, base + 10), (x - hw * 1.1, base - hh * 0.35), (x - hw * 0.3, base - hh * 0.55),
-           (x - hw * 0.6, base - hh * 0.78), (x, top), (x + hw * 0.45, base - hh * 0.62),
-           (x + hw * 0.25, base - hh * 0.45), (x + hw * 1.0, base - hh * 0.25), (x + hw * 0.7, base + 10)]
-    c.path(_qpath(pts, closed=True), fill=lin(0, w["cyp"][0], w["cyp"][1], w["cyp"][0]), stroke=A(w["cypl"], 60), sw=3)
-    c.path(_qpath([(x + hw * 0.1, base), (x - hw * 0.5, base - hh * 0.4), (x + hw * 0.05, top + hh * 0.2)]),
-           fill="none", stroke=A(w["cypl"], 70), sw=5)
+    left, right = [], []
+    n = 5
+    for i in range(n):
+        t = (i + 0.3) / n
+        wd = hw * (1 - t * 0.9) ** 0.7
+        y = base - hh * t
+        left += [(x - wd * 1.05 + rng.uniform(-8, 8), y - hh / n * 0.2), (x - wd * 0.5, y - hh / n * 0.6)]
+        right += [(x + wd + rng.uniform(-8, 8), y - hh / n * 0.5), (x + wd * 0.45, y - hh / n * 0.95)]
+    pts = [(x - hw * 0.7, base + 10)] + left + [(x + rng.uniform(-8, 8), top)] + right[::-1] + [(x + hw * 0.7, base + 10)]
+    c.poly(pts, fill=lin(0, w["cyp"][0], w["cyp"][1], w["cyp"][0]))
+    k = rng.choice([-1, 1])
+    c.path(_qpath([(x + k * hw * 0.25, base), (x - k * hw * 0.25, base - hh * 0.45), (x + k * hw * 0.1, top + hh * 0.18)]),
+           fill="none", stroke=A(w["cypl"], 70), sw=4)
 
 
 def _sn_village(c, rng, w, x0, x1, ground, n=None):
     """Little houses with lit windows and a church spire."""
-    n = n or rng.randint(3, 4)
+    n = n or 3
     church = rng.uniform(x0 + (x1 - x0) * 0.35, x0 + (x1 - x0) * 0.6)
     c.shape("tri", church - 9, ground - 118, 18, 82, fill=darken(w["town"], 0.2))
     c.rect(church - 14, ground - 40, 28, 40, fill=w["town"])
-    xs = sorted(rng.uniform(x0, x1) for _ in range(n))
+    xs = [x0 + (x1 - x0) * (k + 0.5) / n + rng.uniform(-20, 20) for k in range(n)]
     for k, x in enumerate(xs):
-        if abs(x - church) < 40:
-            x += 70 if x > church else -70
+        if abs(x - church) < 45:
+            x = church + (50 if x > church else -50)
         hw, hh = rng.uniform(30, 44), rng.uniform(20, 30)
         col = w["town"]
         c.rect(x - hw / 2, ground - hh, hw, hh + 4, fill=col)
@@ -245,7 +259,7 @@ GW_WAYS = {
 
 
 def _claw(c, x, y, ang, s, col):
-    c.shape_c("moon", x, y, s * 0.55, s, fill=col, adj=45, rot=ang)
+    c.shape_c("moon", x, y, s * 0.6, s, fill=col, adj=62, rot=ang)
 
 
 def _boat(c, x0, y0, x1, y1, w, crew=True):
@@ -303,7 +317,7 @@ def gen_great_wave(rng):
            (X(482), Y(160), 20), (X(445), Y(165), 10)]
     for x, y, a in lip:
         if rng.random() < 0.85:
-            _claw(c, x, y + 10, a + rng.uniform(-8, 8), rng.uniform(30, 40), w["foam"])
+            _claw(c, x, y + 12, a + rng.uniform(-8, 8), rng.uniform(36, 46), w["foam"])
     # spray falling toward Fuji
     for _ in range(rng.randint(4, 6)):
         c.circle(X(rng.uniform(600, 780)), Y(rng.uniform(120, 300)), rng.uniform(3, 6), fill=A(w["foam"], 90))
@@ -319,9 +333,8 @@ def gen_great_wave(rng):
     bx = X(rng.uniform(300, 360))
     c.path(_qpath([(bx - 170, 545), (bx - 60, 480), (bx, 420), (bx + 70, 480), (bx + 180, 545)]),
            fill=lin(90, w["light"], w["mid"], w["deep"]))
-    c.path(_qpath([(bx - 50, 458), (bx, 420), (bx + 55, 455)]), fill="none", stroke=w["foam"], sw=8)
-    for k in (-1, 1):
-        _claw(c, bx + k * 30, 446, 90 - k * 60, 18, w["foam"])
+    c.poly([(bx - 48, 452), (bx - 22, 428), (bx, 420), (bx + 25, 428), (bx + 52, 452), (bx + 30, 444), (bx + 14, 456),
+            (bx, 442), (bx - 14, 456), (bx - 30, 444)], fill=w["foam"])
     base = rng.choice([
         "The Great Wave off Kanagawa by Hokusai", "Hokusai's Great Wave off Kanagawa",
         "recreate the great wave off kanagawa", "Hokusai great wave, flat vector",
@@ -332,7 +345,7 @@ def gen_great_wave(rng):
     if rng.random() < 0.45:
         base += rng.choice([
             " with clawing white foam, boats and a tiny Mount Fuji",
-            ": a towering blue wave curling over rowing boats, Mt Fuji in the distance",
+            ": a towering wave curling over rowing boats, Mt Fuji in the distance",
             ", giant curling wave with foam fingers and snowy Fuji",
             " with fishing boats in the trough",
         ])
@@ -426,6 +439,9 @@ def gen_scream(rng):
             " with a swirling orange sky, dark fjord, diagonal bridge and the screaming figure",
             ": a pale figure clutching its face on a bridge under a blood-red sky",
             ", wavy red and orange sky over a blue fjord",
+        ] if way == "classic" else [
+            " with a swirling banded sky, dark fjord, diagonal bridge and the screaming figure",
+            ": a figure clutching its face on a bridge under a wavy sky",
         ])
     return _cap(rng, _with_way(rng, base, w["words"])), c.dsl()
 
@@ -523,8 +539,17 @@ def gen_mondrian(rng):
         bgc = w["white"] if way != "neon" else "#111118"
         c.bg(bgc)
         yl = w["cols"][2]
-        xs = sorted(rng.sample(range(40, 920, 20), rng.randint(4, 6)))
-        ys = sorted(rng.sample(range(30, 510, 20), rng.randint(4, 5)))
+        def spaced(lo, hi, n, gap):
+            out = []
+            for _ in range(200):
+                if len(out) >= n:
+                    break
+                v = rng.randrange(lo, hi, 20)
+                if all(abs(v - o) >= gap for o in out):
+                    out.append(v)
+            return sorted(out)
+        xs = spaced(40, 920, rng.randint(5, 6), 90)
+        ys = spaced(30, 510, rng.randint(4, 5), 70)
         lw = 13
         for y in ys:
             c.rect(-10, y, 980, lw, fill=yl)
@@ -538,7 +563,7 @@ def gen_mondrian(rng):
             c.rect(bx + 30, by + 30, bw, bh, fill=col)
             c.rect(bx + 30 + bw * 0.3, by + 30 + bh * 0.3, bw * 0.4, bh * 0.4, fill=rng.choice([yl, w["grey"]]))
         # little squares studding the yellow lines
-        for _ in range(rng.randint(20, 26)):
+        for _ in range(rng.randint(28, 34)):
             if rng.random() < 0.5:
                 y, x = rng.choice(ys), rng.randint(0, 46) * 20
             else:
@@ -546,7 +571,7 @@ def gen_mondrian(rng):
             c.rect(x, y, lw, lw, fill=rng.choice([w["cols"][0], w["cols"][1], w["grey"], w["cols"][0]]))
         base = rng.choice([
             "Mondrian's Broadway Boogie Woogie", "Broadway Boogie Woogie by Piet Mondrian",
-            "a Broadway Boogie Woogie homage", "mondrian boogie woogie grid of yellow streets",
+            "a Broadway Boogie Woogie homage", "mondrian boogie woogie city grid",
             "Make Piet Mondrian's Broadway Boogie Woogie",
         ])
         if rng.random() < 0.4:
@@ -892,10 +917,10 @@ def gen_klimt(rng):
             r = rng.uniform(6, 12)
             c.circle(x, rng.uniform(495, 530), r, fill=rng.choice(w["flowers"]), stroke=w["accent"], sw=1.5)
         base = rng.choice([
-            "Klimt's The Tree of Life", "The Tree of Life by Gustav Klimt", "Gustav Klimt Tree of Life in gold",
-            "recreate klimt's tree of life", "a Tree of Life homage after Klimt, gold leaf style",
-            "Klimt Stoclet Frieze tree of life in PowerPoint shapes",
-        ])
+            "Klimt's The Tree of Life", "The Tree of Life by Gustav Klimt", "recreate klimt's tree of life",
+            "Klimt Stoclet Frieze tree of life in PowerPoint shapes", "Gustav Klimt's Tree of Life, flat vector",
+        ] + (["Gustav Klimt Tree of Life in gold", "a Tree of Life homage after Klimt, gold leaf style"]
+             if way == "classic" else []))
         if rng.random() < 0.4:
             base += rng.choice([" with spiralling branches, eye motifs and a black bird",
                                 ": golden swirling branches curling into spirals"])
@@ -927,9 +952,909 @@ def gen_klimt(rng):
         for _ in range(rng.randint(5, 7)):
             c.circle(rng.uniform(20, 940), rng.uniform(450, 530), rng.uniform(6, 11), fill=rng.choice(w["flowers"]))
         base = rng.choice([
-            "Klimt's The Kiss as a gold mosaic", "The Kiss by Gustav Klimt, simplified in shapes",
-            "a gold-leaf homage to Klimt's The Kiss", "gustav klimt the kiss, flat vector mosaic",
-        ])
+            "The Kiss by Gustav Klimt, simplified in shapes", "gustav klimt the kiss, flat vector mosaic",
+            "Klimt's The Kiss as a decorative mosaic",
+        ] + (["Klimt's The Kiss as a gold mosaic", "a gold-leaf homage to Klimt's The Kiss"] if way == "classic" else []))
         if rng.random() < 0.5:
-            base += ": a golden cloak patterned with black-and-white rectangles and colourful circles on a flower meadow"
+            base += ": a golden cloak patterned with black-and-white rectangles and colourful circles above a flower meadow"
     return _cap(rng, _with_way(rng, base, w["words"])), c.dsl()
+
+
+# ====================================================================== 9. Monet
+@register("famous_monet", weight=1.0)
+def gen_monet(rng):
+    c = Canvas()
+    mode = rng.choice(["sunrise", "sunrise", "lilies", "lilies", "bridge"])
+    if mode == "sunrise":
+        pal = rng.choice([
+            dict(sky=["#6f8796", "#9aa6a3", "#c9a98a"], sun="#f0682a", water=["#7f97a3", "#4f6f83", "#3d5a70"],
+                 dab=["#a9bcc4", "#5f8094", "#c98a6a"], boat="#24323f", far="#7c8d98", words=None),
+            dict(sky=["#3d4f7a", "#7a6f9a", "#d98a7a"], sun="#ff5a36", water=["#6a6f9a", "#454f80", "#2f3a66"],
+                 dab=["#9a9ac8", "#4f5a8f", "#e08a7a"], boat="#1a1f3a", far="#5f6690", words="dusky violet"),
+            dict(sky=["#a7c4c9", "#d6d9c9", "#f2cfa8"], sun="#ff7f3a", water=["#b5cccf", "#88aab3", "#6f949e"],
+                 dab=["#dbe7e6", "#7fa1ab", "#f2a77a"], boat="#3f5560", far="#a2b6ba", words="soft pastel"),
+        ])
+        c.bg(lin(90, *pal["sky"]))
+        hz = rng.uniform(250, 280)
+        # misty harbour: cranes, masts and chimneys
+        for _ in range(rng.randint(4, 6)):
+            x = rng.uniform(40, 900)
+            h = rng.uniform(70, 170)
+            c.line(x, hz, x + rng.uniform(-6, 6), hz - h, color=A(pal["far"], 70), width=rng.choice([2, 3]))
+        c.rect(-10, hz - 22, 980, 30, fill=A(pal["far"], 50), soft=10)
+        sx, sy = rng.uniform(420, 600), rng.uniform(150, 200)
+        c.ell(sx, sy, 150, 90, fill=A(pal["sun"], 30), soft=45)
+        c.rect(-10, hz, 980, 560 - hz, fill=lin(90, *pal["water"]))
+        # broken brush dabs on the water
+        for _ in range(rng.randint(10, 13)):
+            x, y = rng.uniform(-20, 900), rng.uniform(hz + 15, 520)
+            L = rng.uniform(40, 110)
+            c.line(x, y, x + L, y + rng.uniform(-3, 3), color=A(rng.choice(pal["dab"]), rng.randint(45, 75)),
+                   width=rng.randint(4, 8))
+        # the orange sun and its rippling reflection
+        c.circle(sx, sy, 17, fill=pal["sun"], glow=(10, A(pal["sun"], 50)))
+        for k in range(rng.randint(5, 6)):
+            y = hz + 25 + k * rng.uniform(32, 45)
+            L = rng.uniform(28, 50)
+            x = sx + rng.uniform(-18, 18) - L / 2
+            c.line(x, y, x + L, y + rng.uniform(-2, 2), color=pal["sun"], width=rng.randint(5, 8))
+        # rowing boats in silhouette
+        for k in range(rng.randint(2, 3)):
+            bx = rng.uniform(150, 800) if k else rng.uniform(250, 520)
+            by = hz + (rng.uniform(150, 210) if k == 0 else rng.uniform(40, 100))
+            s = 1.0 if k == 0 else rng.uniform(0.45, 0.65)
+            c.path(f"M{P(bx - 55 * s, by)} Q{P(bx, by + 16 * s)} {P(bx + 55 * s, by - 4 * s)} Z",
+                   fill=A(pal["boat"], 92 if k == 0 else 65))
+            c.line(bx + 10 * s, by - 2, bx + 6 * s, by - 34 * s, color=A(pal["boat"], 92 if k == 0 else 65),
+                   width=max(3, 7 * s))
+        base = rng.choice([
+            "Monet's Impression, Sunrise", "Impression, Sunrise by Claude Monet", "recreate monet impression sunrise",
+            "Claude Monet's Impression Sunrise in PowerPoint shapes", "an Impression, Sunrise homage after Monet",
+            "monet impression soleil levant, flat vector",
+        ])
+        if rng.random() < 0.45:
+            base += rng.choice([": an orange sun over a misty blue harbour with rowing boats",
+                                " with a small orange sun, broken reflections and dark boats in the haze"])
+        base = _with_way(rng, base, pal["words"] and pal["words"] + " tones")
+    else:
+        pal = rng.choice([
+            dict(water=["#2f4d6e", "#4c7895", "#6f9aa6"], refl=["#5d8a6a", "#8a7fb5", "#a9c6d6"],
+                 pad=["#3f7a4a", "#6aa35a", "#8fbf6a"], flower=["#f2a7c3", "#ffffff", "#f6d6e6"], words=None),
+            dict(water=["#3a2f5e", "#5f4f8f", "#8a7ab8"], refl=["#c98bb0", "#6a5aa0", "#e0b8d8"],
+                 pad=["#2f6a5a", "#4f9a7a", "#7fc4a0"], flower=["#ffd166", "#ffffff", "#ff9fb2"],
+                 words="violet dusk"),
+            dict(water=["#1d4f4f", "#3f8080", "#7fb5a8"], refl=["#d9a441", "#e8c46a", "#5f9a7a"],
+                 pad=["#2f5f2a", "#5a8a3a", "#a5c45a"], flower=["#e85d75", "#ffffff", "#ffb3c1"],
+                 words="golden afternoon"),
+        ])
+        c.bg(lin(90, *pal["water"]))
+        # vertical reflections of willows and sky
+        for _ in range(rng.randint(5, 7)):
+            x = rng.uniform(0, 960)
+            c.line(x, -10, x + rng.uniform(-30, 30), rng.uniform(250, 480), color=A(rng.choice(pal["refl"]), 40),
+                   width=rng.randint(18, 40), soft=10)
+        for _ in range(3):
+            c.ell(rng.uniform(100, 860), rng.uniform(80, 460), rng.uniform(120, 200), rng.uniform(50, 90),
+                  fill=A(rng.choice(pal["refl"]), 30), soft=40)
+        # horizontal shimmer
+        for _ in range(rng.randint(3, 5)):
+            x, y = rng.uniform(-20, 880), rng.uniform(20, 520)
+            c.line(x, y, x + rng.uniform(60, 140), y, color=A("#ffffff", 30), width=4)
+        if mode == "bridge":
+            c.path(_qpath([(-20, 185), (480, 60), (980, 185)]), fill="none", stroke="#3f6b3a", sw=18)
+            c.path(_qpath([(-20, 145), (480, 30), (980, 145)]), fill="none", stroke="#4f8a45", sw=8)
+            for k in range(9):
+                x = 40 + k * 110
+                yb = 185 - 125 * (1 - ((x - 480) / 500) ** 2) * 0.97
+                c.line(x, yb + 6, x, yb - 38, color="#4f8a45", width=6)
+            for _ in range(2):
+                x = rng.choice([rng.uniform(0, 150), rng.uniform(810, 960)])
+                c.circle(x, rng.uniform(0, 80), rng.uniform(80, 120), fill=A("#3f6a3a", 75), soft=30)
+        # clusters of lily pads, larger toward the viewer, flowers on some
+        ymin = 230 if mode == "bridge" else 90
+        for k in range(rng.randint(5, 6)):
+            cy = ymin + (520 - ymin) * (k + rng.uniform(0.1, 0.9)) / 6
+            cx = rng.uniform(60, 900)
+            s = 0.45 + 0.9 * (cy - ymin) / (540 - ymin)
+            for j in range(rng.randint(2, 3)):
+                x, y = cx + rng.uniform(-90, 90) * s, cy + rng.uniform(-14, 14) * s
+                rx = rng.uniform(40, 58) * s
+                a = rng.randint(0, 50)
+                c.shape_c("pie", x, y, rx * 2, rx * 0.72, adj=[a, a + 325], fill=rng.choice(pal["pad"]))
+                if j == 0 and rng.random() < 0.7:
+                    fs = 34 * s
+                    c.shape_c("star8", x + rx * 0.25, y - 7 * s, fs * 1.3, fs * 0.85, adj=26,
+                              fill=rng.choice(pal["flower"]), glow=(6, A(pal["flower"][0], 55)))
+        if mode == "bridge":
+            base = rng.choice([
+                "Monet's Water Lily Pond with the Japanese footbridge", "The Japanese Footbridge by Claude Monet",
+                "monet's green japanese bridge over water lilies", "Bridge over a Pond of Water Lilies, after Monet",
+            ])
+        else:
+            base = rng.choice([
+                "Monet's Water Lilies", "Water Lilies by Claude Monet", "recreate monet's water lilies",
+                "Claude Monet Nymphéas in PowerPoint shapes", "a Water Lilies homage after Monet",
+                "impressionist water lilies like Monet",
+            ])
+        if rng.random() < 0.4:
+            base += rng.choice([": lily pads and pink blossoms floating on a reflective pond",
+                                " with soft willow reflections and floating lily pads"])
+        base = _with_way(rng, base, pal["words"] and pal["words"] + " colours")
+    return _cap(rng, base), c.dsl()
+
+
+# ====================================================================== 10. Seurat / pointillism
+def _dots(c, rng, regions, n, radii=(6, 7, 8, 9, 10)):
+    """Scatter n pure-colour dots; regions = [(x0, y0, x1, y1, [colours], weight)]."""
+    tot = sum(r[5] for r in regions)
+    for _ in range(n):
+        t = rng.uniform(0, tot)
+        for x0, y0, x1, y1, cols, wt in regions:
+            t -= wt
+            if t <= 0:
+                break
+        c.circle(rng.uniform(x0, x1), rng.uniform(y0, y1), rng.choice(radii), fill=rng.choice(cols))
+
+
+def _lady(c, x, ground, s, col, parasol):
+    """Profile of a lady with bustle dress and parasol (facing left)."""
+    c.path(f"M{P(x - 8 * s, ground - 70 * s)} L{P(x + 6 * s, ground - 70 * s)} Q{P(x + 30 * s, ground - 50 * s)} "
+           f"{P(x + 18 * s, ground - 38 * s)} Q{P(x + 28 * s, ground)} {P(x + 20 * s, ground)} L{P(x - 18 * s, ground)} "
+           f"Q{P(x - 14 * s, ground - 40 * s)} {P(x - 8 * s, ground - 70 * s)} Z", fill=col)
+    c.ell(x - 1 * s, ground - 82 * s, 6 * s, 9 * s, fill=col)
+    c.ell(x + 1 * s, ground - 92 * s, 10 * s, 4 * s, fill=col)
+    if parasol:
+        c.shape("pie", x - 34 * s, ground - 128 * s, 56 * s, 56 * s, adj=[180, 0], fill=parasol)
+        c.line(x - 6 * s, ground - 100 * s, x - 2 * s, ground - 72 * s, color=col, width=max(1.5, 2 * s))
+
+
+def _gent(c, x, ground, s, col):
+    c.rect(x - 9 * s, ground - 72 * s, 18 * s, 72 * s, fill=col)
+    c.circle(x, ground - 80 * s, 7 * s, fill=col)
+    c.rect(x - 6 * s, ground - 100 * s, 12 * s, 16 * s, fill=col)
+    c.line(x - 14 * s, ground - 40 * s, x - 22 * s, ground, color=col, width=max(1.5, 2 * s))
+
+
+@register("famous_pointillism", weight=0.6)
+def gen_pointillism(rng):
+    c = Canvas()
+    mode = rng.choice(["jatte", "jatte", "harbour", "harbour", "field"])
+    if mode == "jatte":
+        c.bg(lin(90, "#b9d3e3", "#e6ead2"))
+        river_y = rng.uniform(150, 190)
+        c.path(f"M-10 {round(river_y - 30)} L560 {round(river_y - 5)} L-10 {round(river_y + 140)} Z",
+               fill=lin(90, "#6fa3c8", "#3f7ab0"))
+        c.path(_qpath([(-10, 150), (300, river_y - 10), (700, river_y + 10), (980, river_y - 5)]) + " L980 545 L-10 545 Z",
+               fill=lin(90, "#8fc46a", "#5f9a3f"))
+        c.path(f"M-10 {round(river_y + 150)} L-10 {round(river_y - 28)} L430 {round(river_y + 2)} L-10 {round(river_y + 140)} Z",
+               fill=lin(90, "#6fa3c8", "#3f7ab0"))
+        # long diagonal shadow across the lawn
+        c.poly([(-10, 400), (980, 330), (980, 545), (-10, 545)], fill=A("#2f5f3a", 70))
+        # trees: trunks with canopies dabbed in big dots
+        trees = []
+        for k in range(2):
+            tx = rng.uniform(560, 680) if k else rng.uniform(150, 380)
+            c.line(tx, 40, tx + rng.uniform(-8, 8), rng.uniform(300, 380), color="#4a3a2a", width=rng.randint(7, 11))
+            trees.append((tx - 120, -20, tx + 120, 70, ["#2f5a2f", "#3f7a3a", "#1f4a3a", "#6a9a3a", "#2f4f6a"], 2.2))
+        # promenading couple and distant strollers
+        gx = rng.uniform(720, 820)
+        _gent(c, gx + 40, 470, 1.4, "#1f2230")
+        _lady(c, gx, 470, 1.5, "#26263a", rng.choice(["#3b3b6b", "#8a3a3a", "#2f2f45"]))
+        for k in range(2):
+            sx, sg = rng.uniform(250, 600), rng.uniform(290, 340)
+            _lady(c, sx, sg, 0.55, rng.choice(["#3a3a5a", "#7a3a3a", "#f2efe6"]), rng.choice([None, "#d9534f", "#f2efe6"]))
+        _dots(c, rng, trees, rng.randint(9, 11), radii=(16, 19, 22, 26))
+        _dots(c, rng, [(0, 0, 960, 140, ["#ffffff", "#f6c6d0", "#9cc8ec", "#fff3b0"], 1),
+                       (0, 360, 700, 540, ["#f2b84b", "#3f8fc4", "#7b4fa0", "#c6e07a"], 3),
+                       (0, 200, 960, 330, ["#f6e27a", "#ffffff", "#e8894a", "#3f9a5a"], 2)],
+              rng.randint(14, 17))
+        base = rng.choice([
+            "Seurat's A Sunday Afternoon on the Island of La Grande Jatte",
+            "A Sunday on La Grande Jatte by Georges Seurat, pointillist", "a pointillist park scene after Seurat",
+            "recreate seurat's la grande jatte in dots", "Georges Seurat Grande Jatte homage in PowerPoint shapes",
+            "pointillism: Sunday in the park by the river, Seurat style",
+        ])
+        if rng.random() < 0.4:
+            base += ": strollers with parasols on a sunny riverside lawn, painted in coloured dots"
+    elif mode == "harbour":
+        pal = rng.choice([(["#f6b26b", "#f9d9a0", "#bfe0e8"], "#f05a28", ["#4f86b0", "#2f5f8a"], "sunset"),
+                          (["#9ad0ec", "#d6ecf2", "#f7eccf"], "#fff3b0", ["#5aa0c8", "#2f6f9a"], "sunny"),
+                          (["#6a5a9a", "#d98aa0", "#f6c08a"], "#ffd166", ["#5a5a9a", "#2f3a6a"], "dusk")])
+        c.bg(lin(90, *pal[0]))
+        hz = rng.uniform(280, 320)
+        sx = rng.uniform(300, 660)
+        sy = hz - rng.uniform(60, 110)
+        c.circle(sx, sy, 60, fill=A(pal[1], 35), soft=25)
+        c.rect(-10, hz, 980, 560 - hz, fill=lin(90, *pal[2]))
+        c.path(_qpath([(600, hz + 2), (780, hz - 50), (980, hz - 70)]) + f" L980 {round(hz + 2)} Z", fill="#7a6a5a")
+        # the sun dabbed in dots, with a dotted reflection column
+        c.circle(sx, sy, 42, fill=pal[1])
+        for k in range(rng.randint(8, 10)):
+            a, r = k * 0.7 + rng.uniform(0, 0.4), rng.uniform(24, 42)
+            c.circle(sx + r * math.cos(a), sy + r * math.sin(a), rng.choice([10, 12, 14]),
+                     fill=rng.choice([pal[1], "#ffffff", "#ffd27a", "#f08a3a"]))
+        _dots(c, rng, [(sx - 50, hz + 8, sx + 50, 540, ["#ffd27a", "#f08a3a", "#ffffff", pal[1]], 1)],
+              rng.randint(12, 14), radii=(6, 8, 10))
+        bx, by = rng.choice([rng.uniform(120, sx - 130), rng.uniform(sx + 130, 820)]), hz + rng.uniform(50, 110)
+        c.path(f"M{P(bx - 40, by)} L{P(bx + 40, by)} L{P(bx + 30, by + 12)} L{P(bx - 30, by + 12)} Z", fill="#3a2a2a")
+        c.poly([(bx, by - 4), (bx, by - 90), (bx + 40, by - 8)], fill="#f2ece0")
+        c.poly([(bx - 4, by - 4), (bx - 4, by - 70), (bx - 34, by - 8)], fill="#e8dcc8")
+        _dots(c, rng, [(0, 20, 960, hz - 10, ["#ffffff", "#f6a6b2", "#ffd27a", "#9cc8ec"], 1),
+                       (0, hz + 10, 960, 540, ["#ffffff", "#7b4fa0", "#9ad8f0", "#2f4f8a"], 1.3)],
+              rng.randint(14, 18), radii=(5, 6, 7))
+        base = rng.choice([
+            f"a pointillist {pal[3]} harbour with sailboats", f"pointillist {pal[3]} seascape in the style of Seurat",
+            "a Seurat-style harbour painted in dots", f"{pal[3]} sea and sailboats in pointillism",
+            "pointillism: sailboats on the sea, after Georges Seurat",
+        ])
+    else:
+        c.bg(lin(90, "#8fc0e0", "#e8f0d8"))
+        c.path(_qpath([(-20, 300), (300, 270), (650, 310), (980, 280)]) + " L980 545 L-20 545 Z",
+               fill=lin(90, "#9ccf6a", "#4f8a3a"))
+        c.path(_qpath([(-20, 400), (400, 380), (980, 420)]) + " L980 545 L-20 545 Z", fill=lin(90, "#e8c44a", "#d98a2a"))
+        tx = rng.uniform(250, 700)
+        c.line(tx, 330, tx + 4, 210, color="#4a3a2a", width=12)
+        c.circle(tx, 170, rng.uniform(70, 85), fill="#3f7a3a", soft=20)
+        c.circle(rng.uniform(80, 880), rng.uniform(60, 110), 30, fill="#fff3b0", glow=(18, A("#ffe08a", 50)))
+        _dots(c, rng, [(0, 0, 960, 270, ["#ffffff", "#fff3b0", "#f6c6d0", "#6fa8dc"], 2),
+                       (tx - 80, 100, tx + 80, 240, ["#8fd06a", "#2f5f8a", "#e8c44a", "#1f4a2a"], 2),
+                       (0, 300, 960, 400, ["#f2d24b", "#3f8fc4", "#c6e07a"], 1.5),
+                       (0, 400, 960, 540, ["#e8504a", "#7b4fa0", "#fff3b0", "#ff9a3a"], 2.5)],
+              rng.randint(28, 34), radii=(6, 8, 10, 12))
+        base = rng.choice([
+            "a pointillist summer field with a lone tree", "pointillism landscape: wheat field, tree and sun",
+            "a Seurat-style countryside in coloured dots", "pointillist meadow and poppies under a pale sun",
+        ])
+    return _cap(rng, base), c.dsl()
+
+
+# ====================================================================== 11. Hiroshige
+@register("famous_hiroshige", weight=1.0)
+def gen_hiroshige(rng):
+    c = Canvas()
+    mode = rng.choice(["shower", "shower", "plum", "moon"])
+    if mode == "shower":
+        c.bg(lin(90, "#1d1f24", "#5a5f66", "#c9cbc2"))
+        # far shore in the downpour
+        fy = rng.uniform(190, 230)
+        c.path(_qpath([(-10, fy + 10), (260, fy - 6), (560, fy + 12), (980, fy - 4)]) + f" L980 {round(fy + 40)} L-10 {round(fy + 40)} Z",
+               fill=A("#3a4a3f", 80), soft=4)
+        for _ in range(rng.randint(5, 7)):
+            c.ell(rng.uniform(0, 960), fy + rng.uniform(-6, 6), rng.uniform(18, 30), rng.uniform(10, 16),
+                  fill=A("#2f3a32", 80))
+        c.rect(-10, fy + 30, 980, 560, fill=lin(90, "#8fa8a8", "#4f7a86", "#2f5a6a"))
+        # raft on the river
+        rx = rng.uniform(80, 280)
+        c.rect(rx, fy + 80, 140, 9, fill="#4a3a2a", rot=-4)
+        c.line(rx + 70, fy + 82, rx + 70, fy + 36, color="#3a2a1a", width=3)
+        # bridge: big diagonal deck and piers in the foreground
+        x0b = rng.uniform(140, 260)
+        y0, y1 = rng.uniform(290, 320), rng.uniform(440, 470)
+        Yb = lambda x: y0 + (y1 - y0) * (x - x0b) / (980 - x0b)
+        for k in range(5):
+            x = x0b + 60 + k * (900 - x0b) / 4.3
+            c.rect(x, Yb(x) + 20, 14, 560 - Yb(x), fill="#3a2f26")
+        c.poly([(x0b, y0 - 4), (980, y1 - 4), (980, y1 + 48), (x0b, y0 + 26)], fill=lin(90, "#a6845a", "#6b4f32"))
+        c.line(x0b, y0 - 26, 980, y1 - 30, color="#5a4430", width=6)
+        # travellers hurrying under umbrellas and straw hats
+        for k in range(rng.randint(4, 5)):
+            x = rng.uniform(x0b + 80, 930)
+            yb = Yb(x) - 2
+            col = rng.choice(["#2f3a4a", "#4a3f5a", "#1f2630"])
+            c.shape("rrect", x - 10, yb - 50, 20, 50, fill=col, adj=40)
+            if rng.random() < 0.6:
+                c.shape("pie", x - 32, yb - 82, 64, 48, adj=[180, 0], fill=rng.choice(["#d9c9a0", "#c8b07a", "#e0d6b8"]))
+            else:
+                c.shape_c("tri", x, yb - 58, 44, 20, fill="#c8b07a")
+        # slanting rain from top to bottom
+        ang = math.radians(rng.uniform(-10, 6))
+        for k in range(rng.randint(18, 22)):
+            x = rng.uniform(-40, 980)
+            y = rng.uniform(-20, 120)
+            L = rng.uniform(380, 560)
+            c.line(x, y, x + math.tan(ang) * L, y + L, color=A("#15171a", rng.randint(40, 75)), width=2)
+        base = rng.choice([
+            "Hiroshige's Sudden Shower over Shin-Ohashi Bridge", "Sudden Shower over Shin-Ōhashi Bridge by Hiroshige",
+            "recreate hiroshige's sudden shower over the bridge", "a Hiroshige rain scene, ukiyo-e woodblock style",
+            "Utagawa Hiroshige: travellers caught in the rain on a bridge", "hiroshige rain on the bridge, flat vector",
+        ])
+        if rng.random() < 0.4:
+            base += ": dark rain lines over a wooden bridge with people under umbrellas"
+    elif mode == "plum":
+        c.bg(lin(90, "#c8322b", "#f08a5a", "#f8e8d0"))
+        c.rect(-10, 400, 980, 160, fill=lin(90, "#9ab86a", "#5f8a3f"))
+        for _ in range(rng.randint(3, 4)):
+            x = rng.uniform(450, 940)
+            c.line(x, 400, x + rng.uniform(-10, 10), rng.uniform(300, 340), color="#4a3a2a", width=5)
+            c.ell(x, rng.uniform(290, 320), rng.uniform(40, 60), rng.uniform(20, 28), fill=A("#ffffff", 85))
+        c.rect(380, 395, 600, 8, fill="#6b5a3a")
+        # the great plum branch in the foreground
+        bx = rng.uniform(80, 200)
+        c.path(_qpath([(bx - 40, 560), (bx + 30, 420), (bx - 10, 300), (bx + 120, 170), (bx + 260, 120),
+                       (bx + 420, 60), (bx + 560, -10)]), fill="none", stroke="#2a1a14", sw=34)
+        c.path(_qpath([(bx + 120, 170), (bx + 210, 220), (bx + 330, 230)]), fill="none", stroke="#2a1a14", sw=14)
+        c.path(_qpath([(bx - 10, 300), (bx - 60, 200), (bx - 40, 80)]), fill="none", stroke="#2a1a14", sw=16)
+        for _ in range(rng.randint(16, 20)):
+            t = rng.random() ** 0.6
+            seg = rng.choice([((bx + 120, 170), (bx + 560, -10)), ((bx + 120, 170), (bx + 330, 230)),
+                              ((bx - 10, 300), (bx - 40, 80)), ((bx - 10, 300), (bx + 120, 170))])
+            x = seg[0][0] + (seg[1][0] - seg[0][0]) * t + rng.uniform(-24, 24)
+            y = seg[0][1] + (seg[1][1] - seg[0][1]) * t + rng.uniform(-24, 24)
+            c.circle(x, y, rng.uniform(8, 12), fill=rng.choice(["#ffffff", "#ffffff", "#fde4ea"]), stroke="#e07a8a", sw=2)
+        base = rng.choice([
+            "Hiroshige's Plum Park in Kameido", "Plum Garden at Kameido by Hiroshige", "recreate hiroshige plum park",
+            "a Hiroshige plum blossom branch against a red sky", "ukiyo-e plum blossoms after Hiroshige",
+        ])
+        if rng.random() < 0.4:
+            base += ": a dark gnarled plum branch with white blossoms over a red-to-cream sky"
+    else:
+        c.bg(lin(90, "#0f1a3a", "#2f4a7a", "#c9b98a"))
+        mx, my = rng.uniform(560, 820), rng.uniform(110, 170)
+        c.circle(mx, my, 62, fill="#f6eed0", glow=(25, A("#f6eed0", 35)))
+        for _ in range(rng.randint(2, 3)):
+            y = rng.uniform(170, 260)
+            c.ell(rng.uniform(100, 860), y, rng.uniform(160, 260), 10, fill=A("#e8dcc0", 55), soft=4)
+        fx = rng.uniform(300, 520)
+        c.poly([(fx - 150, 380), (fx - 18, 300), (fx + 18, 300), (fx + 150, 380)], fill="#4a5a7a")
+        c.poly([(fx - 45, 328), (fx - 18, 300), (fx + 18, 300), (fx + 45, 328), (fx + 15, 322), (fx, 330),
+                (fx - 15, 322)], fill="#eef0f2")
+        c.path(_qpath([(-20, 400), (180, 340), (380, 385), (620, 350), (980, 390)]) + " L980 545 L-20 545 Z",
+               fill=lin(90, "#2f3f5a", "#1a2236"))
+        c.rect(-10, 440, 980, 120, fill=lin(90, "#3a5a7a", "#1f3550"))
+        for _ in range(rng.randint(3, 4)):
+            x, y = rng.uniform(40, 880), rng.uniform(460, 520)
+            c.line(x, y, x + rng.uniform(40, 120), y, color=A("#f6eed0", 45), width=2)
+        # silhouette pine
+        px = rng.choice([rng.uniform(60, 220), rng.uniform(760, 900)])
+        c.path(_qpath([(px, 560), (px + 20, 430), (px - 10, 330), (px + 40, 250)]), fill="none", stroke="#141414", sw=16)
+        for k, (ox, oy, rx) in enumerate([(40, 250, 80), (-20, 320, 70), (50, 380, 60)]):
+            c.ell(px + ox, oy, rx, 18, fill="#1a2a1f")
+        base = rng.choice([
+            "a Hiroshige-style full moon over a bay with Mount Fuji", "ukiyo-e moonlit landscape after Hiroshige",
+            "a woodblock print of the moon over the sea, Hiroshige style", "hiroshige night view with a full moon and pine",
+        ])
+    return _cap(rng, base), c.dsl()
+
+
+# ====================================================================== 12. Portraits
+def _pearl_girl(c, rng, way):
+    turban, drape, jacket = "#2c4a8f", "#e2b64e", "#b08436"
+    bgc = "#100e0c"
+    words = None
+    if way == "pop":
+        turban, drape, jacket, bgc, words = "#ff3d8b", "#00c2c7", "#ffd23f", "#2a1b5a", "pop-art colours"
+    elif way == "pastel":
+        turban, drape, jacket, bgc, words = "#9ab8e8", "#f6d8a0", "#e8c4a8", "#4a5070", "soft pastels"
+    elif way == "teal":
+        turban, drape, jacket, bgc, words = "#0f7a7a", "#e88a3a", "#c4a050", "#0d1418", "teal and orange"
+    dx = rng.uniform(-40, 40)
+    dy = rng.uniform(-12, 18)
+    X = lambda x: x + dx
+    Y = lambda y: y + dy
+    c.bg(rad(("#2a241c" if way == "classic" else lighten(bgc, 0.15), 0), (bgc, 100)))
+    # jacket and white collar
+    c.path(f"M{P(X(250), Y(545))} Q{P(X(290), Y(420))} {P(X(430), Y(405))} L{P(X(560), Y(410))} Q{P(X(650), Y(440))} {P(X(690), Y(545))} Z",
+           fill=lin(0, lighten(jacket, 0.15), darken(jacket, 0.45)))
+    c.path(f"M{P(X(330), Y(545))} Q{P(X(360), Y(470))} {P(X(430), Y(440))}", fill="none", stroke=darken(jacket, 0.4), sw=4)
+    # neck in shadow
+    c.poly([(X(440), Y(340)), (X(530), Y(340)), (X(545), Y(440)), (X(450), Y(440))], fill=lin(0, "#c8a07a", "#6a4a32"))
+    c.ell(X(500), Y(438), 62, 18, fill="#f4f1ea", rot=-6)
+    # yellow drape hanging behind the head
+    c.path(f"M{P(X(505), Y(175))} Q{P(X(585), Y(200))} {P(X(575), Y(300))} Q{P(X(570), Y(380))} {P(X(600), Y(430))} "
+           f"L{P(X(545), Y(430))} Q{P(X(525), Y(330))} {P(X(520), Y(230))} Z", fill=lin(0, drape, darken(drape, 0.35)))
+    # face, lit from the left
+    c.ell(X(455), Y(285), 66, 84, fill=lin(0, "#f6dcbc", "#e0b890", "#9a7050"))
+    c.ell(X(505), Y(330), 26, 40, fill=A("#7a5438", 45), soft=12)
+    # eyes looking at the viewer, nose and parted lips
+    for ex, sz in ((X(418), 0.85), (X(472), 1.0)):
+        c.ell(ex, Y(283), 13 * sz, 7, fill="#f2ece4")
+        c.circle(ex - 2, Y(283), 6.5 * sz, fill="#3a2a1e")
+        c.circle(ex - 4, Y(281), 1.8, fill="#ffffff")
+    c.path(f"M{P(X(440), Y(285))} Q{P(X(428), Y(312))} {P(X(434), Y(322))}", fill="none", stroke="#b0805a", sw=3)
+    c.ell(X(442), Y(346), 16, 7, fill="#c4524a")
+    c.line(X(428), Y(346), X(456), Y(347), color="#6a2a24", width=2)
+    # blue turban wrapped over the forehead, yellow crown on top
+    c.path(f"M{P(X(388), Y(262))} Q{P(X(380), Y(190))} {P(X(450), Y(180))} Q{P(X(520), Y(172))} {P(X(540), Y(250))} "
+           f"Q{P(X(470), Y(222))} {P(X(388), Y(262))} Z", fill=lin(90, lighten(turban, 0.25), turban, darken(turban, 0.3)))
+    c.path(f"M{P(X(400), Y(225))} Q{P(X(450), Y(205))} {P(X(525), Y(225))}", fill="none", stroke=A(lighten(turban, 0.5), 70), sw=4)
+    c.path(f"M{P(X(430), Y(185))} Q{P(X(450), Y(140))} {P(X(505), Y(145))} Q{P(X(535), Y(160))} {P(X(515), Y(185))} Z",
+           fill=lin(0, lighten(drape, 0.2), darken(drape, 0.2)))
+    # the pearl glinting in the shadow
+    c.circle(X(522), Y(365), 12, fill=rad(("#ffffff", 0), ("#d8dce2", 45), ("#6a7078", 100)), glow=(6, A("#ffffff", 25)))
+    c.circle(X(518), Y(360), 3.5, fill="#ffffff")
+    base = rng.choice([
+        "Vermeer's Girl with a Pearl Earring", "Girl with a Pearl Earring by Johannes Vermeer",
+        "recreate vermeer girl with a pearl earring", "Girl with a Pearl Earring as a flat vector portrait",
+        "a simplified Girl with a Pearl Earring in PowerPoint shapes", "Johannes Vermeer's girl with the pearl earring",
+    ])
+    if rng.random() < 0.4:
+        base += ": blue and yellow turban, glancing eyes and a glowing pearl against a dark background"
+    return _with_way(rng, base, words)
+
+
+def _mona_lisa(c, rng, way):
+    words = None
+    land = ["#a8b894", "#7d9470", "#55704f"]
+    dress, hair, skin = "#2a2418", "#3a2a1a", ["#ecc690", "#c4925a"]
+    if way == "pop":
+        land, dress, hair, skin, words = ["#ffd23f", "#ff8fab", "#3ec1d3"], "#2a1b5a", "#ff3d8b", ["#ffe0c2", "#f2a07a"], "pop-art colours"
+    elif way == "pastel":
+        land, dress, hair, skin, words = ["#d8e8f2", "#bcd8c8", "#a8c4b8"], "#6a6090", "#8a6a5a", ["#fbe6d2", "#e8c4a8"], "soft pastels"
+    elif way == "teal":
+        land, dress, hair, skin, words = ["#9ad0c8", "#4a9a94", "#1f5a5a"], "#1a1f2a", "#2a1a12", ["#f2c690", "#d0884a"], "teal and orange"
+    dx = rng.uniform(-30, 30)
+    dy = rng.uniform(-12, 18)
+    X = lambda x: x + dx
+    Y = lambda y: y + dy
+    c.bg(lin(90, land[0], land[1], land[2]))
+    # misty mountains, winding road and water
+    hl, hr = rng.uniform(-25, 25), rng.uniform(-30, 30)
+    c.path(_qpath([(-20, 250 + hl), (120, 200 + hl), (250, 230 + hl), (330, 180 + hl), (420, 270)]) + " L420 330 L-20 330 Z",
+           fill=A(lighten(land[2], 0.25), 80), soft=6)
+    c.path(_qpath([(560, 230), (680, 130 + hr), (800, 190 + hr), (980, 120 + hr)]) + " L980 300 L560 300 Z",
+           fill=A(lighten(land[2], 0.25), 80), soft=6)
+    c.ell(rng.uniform(120, 220), 255 + hl, 110, 12, fill=A("#e8f0e8", 55), soft=6)
+    rx = rng.uniform(-30, 30)
+    c.path(_qpath([(60 + rx, 540), (130 + rx, 430), (230 + rx, 380), (170 + rx, 320)]), fill="none",
+           stroke=A("#c8a46a", 60), sw=9)
+    c.path(_qpath([(850, 540), (790 - rx, 430), (880, 350)]), fill="none", stroke=A("#c8a46a", 50), sw=7)
+    # long dark hair falling past the shoulders (behind everything)
+    c.path(f"M{P(X(480), Y(112))} Q{P(X(402), Y(112))} {P(X(408), Y(210))} Q{P(X(404), Y(290))} {P(X(380), Y(345))} L{P(X(580), Y(345))} "
+           f"Q{P(X(556), Y(290))} {P(X(552), Y(210))} Q{P(X(558), Y(112))} {P(X(480), Y(112))} Z", fill=hair, soft=3)
+    # chest and neck, then the dark dress with its low rounded neckline
+    c.ell(X(480), Y(330), 82, 60, fill=lin(90, skin[0], skin[1]))
+    c.rect(X(460), Y(255), 40, 50, fill=lin(0, skin[1], skin[0]))
+    c.path(f"M{P(X(300), Y(545))} Q{P(X(310), Y(330))} {P(X(395), Y(305))} Q{P(X(480), Y(385))} {P(X(565), Y(305))} "
+           f"Q{P(X(650), Y(330))} {P(X(660), Y(545))} Z", fill=lin(0, darken(dress, 0.2), lighten(dress, 0.12), darken(dress, 0.3)))
+    c.path(f"M{P(X(395), Y(307))} Q{P(X(480), Y(385))} {P(X(565), Y(307))}", fill="none", stroke=A("#a07a3a", 90), sw=3)
+    # golden sleeve and folded hands
+    c.path(f"M{P(X(340), Y(530))} Q{P(X(420), Y(450))} {P(X(580), Y(455))} L{P(X(590), Y(515))} Q{P(X(450), Y(505))} {P(X(340), Y(545))} Z",
+           fill=lin(90, "#a8743a", "#6a4422"))
+    c.ell(X(545), Y(482), 46, 17, fill=lin(90, skin[0], skin[1]), rot=-6)
+    c.ell(X(588), Y(468), 34, 15, fill=lin(90, skin[0], skin[1]), rot=14)
+    # face with the faint smile, translucent veil
+    c.ell(X(480), Y(195), 52, 70, fill=lin(0, skin[0], skin[0], skin[1]), soft=2)
+    c.path(f"M{P(X(436), Y(165))} Q{P(X(480), Y(102))} {P(X(524), Y(165))}", fill="none", stroke=hair, sw=8)
+    for ex in (X(461), X(501)):
+        c.ell(ex, Y(192), 9, 4.5, fill="#4a3220")
+    c.path(f"M{P(X(481), Y(196))} Q{P(X(476), Y(218))} {P(X(484), Y(224))}", fill="none", stroke=A("#9a6a3a", 70), sw=2)
+    c.path(f"M{P(X(466), Y(238))} Q{P(X(482), Y(245))} {P(X(499), Y(237))}", fill="none", stroke="#8a4a32", sw=3)
+    base = rng.choice([
+        "Leonardo da Vinci's Mona Lisa", "the Mona Lisa by Leonardo", "recreate the mona lisa",
+        "Mona Lisa as a simplified flat portrait", "a Mona Lisa homage in PowerPoint shapes",
+        "La Gioconda (Mona Lisa) by Leonardo da Vinci, flat vector",
+    ])
+    if rng.random() < 0.4:
+        base += ": dark-haired woman with folded hands and a faint smile before a hazy winding landscape"
+    return _with_way(rng, base, words)
+
+
+@register("famous_portrait", weight=0.9)
+def gen_portrait(rng):
+    c = Canvas()
+    way = "classic" if rng.random() < 0.65 else rng.choice(["pop", "pastel", "teal"])
+    if rng.random() < 0.55:
+        p = _pearl_girl(c, rng, way)
+    else:
+        p = _mona_lisa(c, rng, way)
+    return _cap(rng, p), c.dsl()
+
+
+# ====================================================================== 13. Subjects under a Starry-Night sky
+def _sn_subject(c, rng, w, subj):
+    dark = w["cyp"][0]
+    town = w["town"]
+    if subj == "cat":
+        x, g = rng.uniform(560, 700), rng.uniform(440, 470)
+        c.path(_qpath([(-20, g + 10), (x - 100, g - 10), (x + 120, g + 5), (980, g - 15)]) + " L980 545 L-20 545 Z",
+               fill=lin(90, w["hill"][1], darken(w["hill"][1], 0.4)))
+        c.ell(x, g - 45, 42, 52, fill=dark)
+        c.circle(x - 6, g - 112, 28, fill=dark)
+        c.shape("tri", x - 34, g - 150, 22, 28, fill=dark, rot=-12)
+        c.shape("tri", x + 4, g - 152, 22, 28, fill=dark, rot=12)
+        c.path(_qpath([(x + 35, g - 8), (x + 90, g - 5), (x + 95, g - 50), (x + 75, g - 70)]), fill="none",
+               stroke=dark, sw=12)
+        return rng.choice(["a cat", "a black cat", "a cat silhouette"]), "a cat sitting on a hill gazing at the swirling sky"
+    if subj == "city":
+        x = -10
+        k = 0
+        while x < 960:
+            bw, bh = rng.uniform(55, 110), rng.uniform(90, 260)
+            c.rect(x, 545 - bh, bw, bh, fill=mix(town, w["sky"][0], rng.uniform(0, 0.4)))
+            if k % 2 == 0:
+                c.rect(x + bw * 0.3, 545 - bh * 0.75, 8, 10, fill=w["win"], glow=(5, w["win"]))
+            x += bw + rng.uniform(0, 8)
+            k += 1
+        return rng.choice(["a city skyline", "a sleeping city", "city rooftops"]), "a city skyline with glowing windows"
+    if subj == "lighthouse":
+        x = rng.uniform(600, 780)
+        c.path(_qpath([(x - 260, 545), (x - 140, 450), (x + 60, 430), (x + 260, 470), (980, 470)]) + " L980 545 Z",
+               fill=dark)
+        c.circle(x, 270, 70, fill=A(w["halo"], 25), soft=20)
+        c.shape("trap", x - 26, 290, 52, 150, fill=lin(0, "#e8e2d0", "#a8a294"), adj=18)
+        for k in range(2):
+            c.rect(x - 22 + k * 3, 320 + k * 50, 44 - k * 6, 18, fill="#b8322a")
+        c.rect(x - 16, 262, 32, 28, fill=w["star"], glow=(14, w["halo"]))
+        c.shape("tri", x - 22, 238, 44, 26, fill=dark)
+        return rng.choice(["a lighthouse", "a lighthouse on a cliff"]), "a lighthouse on a dark cliff shining under the swirls"
+    if subj == "windmill":
+        x, g = rng.uniform(580, 760), rng.uniform(455, 475)
+        c.path(_qpath([(-20, g + 15), (x - 80, g - 10), (x + 150, g + 10), (980, g - 5)]) + " L980 545 L-20 545 Z",
+               fill=lin(90, w["hill"][1], darken(w["hill"][1], 0.4)))
+        c.shape("trap", x - 30, g - 140, 60, 140, fill=dark, adj=25)
+        c.shape_c("tri", x, g - 152, 52, 30, fill=dark)
+        a0 = rng.uniform(0, 90)
+        for k in range(2):
+            c.rect(x - 11, g - 152 - 135, 22, 270, fill=A(dark, 92), rot=a0 + k * 90)
+        c.rect(x - 6, g - 60, 12, 16, fill=w["win"], glow=(5, w["win"]))
+        return rng.choice(["a windmill", "a Dutch windmill"]), "a windmill silhouetted on a hill"
+    if subj == "sea":
+        c.rect(-10, 380, 980, 170, fill=lin(90, w["hill"][0], w["hill"][1]))
+        for k in range(3):
+            y = 400 + k * 40
+            ph = rng.uniform(0, 3)
+            c.path(_qpath([(-30 + i * 260, y + 10 * math.sin(ph + i * 2)) for i in range(5)]), fill="none",
+                   stroke=A(w["swirl"][k % 2], 60), sw=8)
+        bx = rng.uniform(250, 650)
+        c.path(f"M{P(bx - 60, 445)} L{P(bx + 60, 445)} L{P(bx + 40, 470)} L{P(bx - 40, 470)} Z", fill=dark)
+        c.poly([(bx, 440), (bx, 330), (bx + 55, 440)], fill=w["swirl"][1])
+        c.poly([(bx - 5, 440), (bx - 5, 350), (bx - 45, 440)], fill=w["swirl"][0])
+        return rng.choice(["a sailboat at sea", "a little boat on the sea"]), "a sailboat on a swirling sea"
+    # lone tree on a hill
+    x, g = rng.uniform(560, 760), rng.uniform(450, 470)
+    c.path(_qpath([(-20, g + 15), (x - 120, g - 10), (x + 120, g - 15), (980, g + 10)]) + " L980 545 L-20 545 Z",
+           fill=lin(90, w["hill"][1], darken(w["hill"][1], 0.4)))
+    c.path(_qpath([(x - 10, g), (x, g - 80), (x - 30, g - 140)]), fill="none", stroke=dark, sw=18)
+    c.path(_qpath([(x, g - 80), (x + 40, g - 130), (x + 70, g - 150)]), fill="none", stroke=dark, sw=10)
+    for ox, oy, r in ((-45, -165, 58), (45, -170, 55), (0, -215, 60)):
+        c.circle(x + ox, g + oy, r, fill=dark)
+    for ox, oy, r in ((-45, -165, 38), (45, -170, 36), (0, -215, 40)):
+        _arc(c, x + ox, g + oy, r, rng.choice([160, 200]), rng.choice([20, 60]), 7, A(w["cypl"], 85))
+    return rng.choice(["a lone tree", "an old tree on a hill"]), "a lone tree with curling branches on a hill"
+
+
+@register("famous_starry_style", weight=1.2)
+def gen_starry_style(rng):
+    way, w = _way(rng, SN_WAYS, 0.6)
+    c = Canvas()
+    subj = rng.choice(["cat", "city", "lighthouse", "windmill", "sea", "tree"])
+    _sn_sky(c, rng, w, bottom=400, n_stars=rng.randint(4, 5))
+    short, desc = _sn_subject(c, rng, w, subj)
+    p = rng.choice([
+        f"{short} in the style of Van Gogh's Starry Night", f"{short} under a Starry Night sky, Van Gogh style",
+        f"{short}, Van Gogh Starry Night style", f"paint {short} like Van Gogh's The Starry Night",
+        f"{desc}, inspired by Van Gogh", f"Starry Night inspired scene: {desc}",
+        f"{short} with a swirling Van Gogh night sky",
+    ])
+    return _cap(rng, _with_way(rng, p, w["words"])), c.dsl()
+
+
+# ====================================================================== 14. Pop-art panels
+POP_SETS = [
+    ["#ff3d8b", "#ffd23f", "#00c2c7", "#7b2ff7", "#ff7a00", "#2ecc71", "#111111", "#ffffff"],
+    ["#e63946", "#f1fa3c", "#3a86ff", "#ff006e", "#06d6a0", "#ffbe0b", "#111111", "#ffffff"],
+    ["#f72585", "#4cc9f0", "#fee440", "#9b5de5", "#00f5d4", "#ff8500", "#111111", "#ffffff"],
+]
+
+
+def _pop_subject(c, subj, x, y, s, fg, accent, ink):
+    if subj == "heart":
+        c.shape_c("heart", x, y + 4, s, s * 0.9, fill=fg, stroke=ink, sw=4)
+        c.ell(x - s * 0.2, y - s * 0.18, s * 0.08, s * 0.05, fill="#ffffff", rot=-30)
+    elif subj == "star":
+        c.shape_c("star5", x, y, s * 1.05, s, fill=fg, stroke=ink, sw=4, adj=22)
+    elif subj == "lips":
+        c.path(f"M{P(x - s * 0.5, y)} Q{P(x - s * 0.25, y - s * 0.35)} {P(x, y - s * 0.12)} Q{P(x + s * 0.25, y - s * 0.35)} "
+               f"{P(x + s * 0.5, y)} Q{P(x, y + s * 0.45)} {P(x - s * 0.5, y)} Z", fill=fg, stroke=ink, sw=4)
+        c.path(f"M{P(x - s * 0.45, y)} Q{P(x, y + s * 0.1)} {P(x + s * 0.45, y)}", fill="none", stroke=ink, sw=3)
+    elif subj == "flower":
+        for dx, dy in ((-1, -1), (1, -1), (-1, 1), (1, 1)):
+            c.circle(x + dx * s * 0.2, y + dy * s * 0.2, s * 0.26, fill=fg, stroke=ink, sw=3)
+        c.circle(x, y, s * 0.12, fill=accent, stroke=ink, sw=3)
+    elif subj == "banana":
+        c.path(f"M{P(x - s * 0.45, y - s * 0.25)} Q{P(x - s * 0.1, y + s * 0.55)} {P(x + s * 0.45, y - s * 0.2)} "
+               f"Q{P(x, y - s * 0.12)} {P(x - s * 0.45, y - s * 0.25)} Z", fill=fg, stroke=ink, sw=4)
+        c.ell(x + s * 0.45, y - s * 0.2, s * 0.04, s * 0.06, fill=ink)
+    elif subj == "cat":
+        c.circle(x, y + s * 0.05, s * 0.36, fill=fg, stroke=ink, sw=4)
+        c.shape_c("tri", x - s * 0.22, y - s * 0.33, s * 0.22, s * 0.24, fill=fg, rot=-15)
+        c.shape_c("tri", x + s * 0.22, y - s * 0.33, s * 0.22, s * 0.24, fill=fg, rot=15)
+        for k in (-1, 1):
+            c.ell(x + k * s * 0.13, y, s * 0.05, s * 0.09, fill=ink)
+        c.shape_c("tri", x, y + s * 0.13, s * 0.08, s * 0.06, fill=accent, rot=180)
+    elif subj == "bolt":
+        c.shape_c("bolt", x, y, s * 0.6, s, fill=fg, stroke=ink, sw=4)
+    else:  # cherry
+        c.path(f"M{P(x - s * 0.2, y + s * 0.1)} Q{P(x - s * 0.1, y - s * 0.35)} {P(x + s * 0.15, y - s * 0.4)}", fill="none",
+               stroke=ink, sw=4)
+        c.path(f"M{P(x + s * 0.2, y + s * 0.15)} Q{P(x + s * 0.15, y - s * 0.2)} {P(x + s * 0.15, y - s * 0.4)}", fill="none",
+               stroke=ink, sw=4)
+        c.circle(x - s * 0.2, y + s * 0.2, s * 0.2, fill=fg, stroke=ink, sw=4)
+        c.circle(x + s * 0.2, y + s * 0.25, s * 0.2, fill=fg, stroke=ink, sw=4)
+
+
+def _a(noun):
+    return noun if noun.endswith("s") and not noun.endswith("ss") else ("an " if noun[0] in "aeiou" else "a ") + noun
+
+
+@register("famous_pop_art", weight=1.0)
+def gen_pop_art(rng):
+    c = Canvas()
+    cols = rng.choice(POP_SETS)[:]
+    ink, white = cols[-2], cols[-1]
+    bright = cols[:-2]
+    subj = rng.choice(["heart", "star", "lips", "flower", "banana", "cat", "bolt", "cherry"])
+    names = {"heart": "heart", "star": "star", "lips": "lips", "flower": "flower", "banana": "banana",
+             "cat": "cat face", "bolt": "lightning bolt", "cherry": "cherries"}
+    one = {"lips": "red lips", "cherry": "pair of cherries"}.get(subj, names[subj])
+    many = {"lips": "lips", "cherry": "cherries"}.get(subj, names[subj] + "s")
+    mode = rng.choice(["grid4", "grid4", "grid4", "strip3", "burst"])
+    c.bg(ink)
+    if mode in ("grid4", "strip3"):
+        cells = [(0, 0), (480, 0), (0, 270), (480, 270)] if mode == "grid4" else [(0, 0), (320, 0), (640, 0)]
+        cw, ch = (480, 270) if mode == "grid4" else (320, 540)
+        g = 6
+        rng.shuffle(bright)
+        for k, (x, y) in enumerate(cells):
+            bgc = bright[k % len(bright)]
+            fg = bright[(k + 2) % len(bright)]
+            acc = bright[(k + 4) % len(bright)]
+            c.rect(x + g, y + g, cw - 2 * g, ch - 2 * g, fill=bgc)
+            # halftone dots in one corner
+            for i in range(3):
+                for j in range(2 - (i > 1)):
+                    c.circle(x + cw - 30 - i * 22, y + 28 + j * 22, 6, fill=A(white, 55))
+            s = min(cw, ch) * 0.7
+            _pop_subject(c, subj, x + cw / 2, y + ch / 2, s, fg, acc, ink)
+        p = rng.choice([
+            f"a pop-art {'four' if mode == 'grid4' else 'three'}-panel colour grid of {_a(one)}",
+            f"pop art {one} repeated in {'four' if mode == 'grid4' else 'three'} bright colourways",
+            f"Make a pop-art grid of {many} in clashing colours",
+            f"silkscreen-style pop art: {'2x2' if mode == 'grid4' else 'three'} panels of {_a(one)}",
+            f"repeated {one} pop-art print with halftone dots",
+        ])
+    else:
+        bgc, burst, fg, acc = rng.sample(bright, 4)
+        c.bg(bgc)
+        for i in range(6):
+            for j in range(4):
+                c.circle(60 + i * 170 + (j % 2) * 85, 60 + j * 140, 14, fill=A(white, 40))
+        c.shape_c("star12", 480, 270, 620, 480, fill=burst, stroke=ink, sw=6, adj=32)
+        c.shape_c("star12", 480, 270, 470, 360, fill=white, stroke=ink, sw=5, adj=30, rot=15)
+        _pop_subject(c, subj, 480, 270, 240, fg, acc, ink)
+        p = rng.choice([
+            f"comic-book pop-art burst with {_a(one)}", f"a pop art explosion behind {_a(one)}",
+            f"retro comic pop-art {one} on a starburst with halftone dots",
+        ])
+    return _cap(rng, p), c.dsl()
+
+
+# ====================================================================== 15. Colour field / nested squares
+@register("famous_color_field", weight=0.9)
+def gen_color_field(rng):
+    c = Canvas()
+    mode = rng.choice(["field", "field", "squares", "zip"])
+    schemes = [
+        ("#8a1c1c", ["#e05a1e", "#3a0d0d", "#c8401e"], "deep red and orange"),
+        ("#2a2a4a", ["#4a5a9a", "#1a1a2e", "#8a3a5a"], "indigo and plum"),
+        ("#c8501e", ["#f2b134", "#9a2a14", "#f28c28"], "orange and yellow"),
+        ("#1f3a3a", ["#2f7a6a", "#0f1f1f", "#c8b46a"], "dark teal and ochre"),
+        ("#5a1a3a", ["#d84a6a", "#2a0a1a", "#f2a0a0"], "maroon and pink"),
+        ("#e8d8c0", ["#d8a040", "#a83a2a", "#f2e2b8"], "cream, mustard and red"),
+        ("#101018", ["#2a2a3a", "#4a2a2a", "#1a2a3a"], "near-black and dark maroon"),
+    ]
+    ground, blocks, words = rng.choice(schemes)
+    if mode == "field":
+        c.bg(lin(90, lighten(ground, 0.05), darken(ground, 0.1)))
+        n = rng.choice([2, 2, 3])
+        m = rng.uniform(70, 110)
+        gap = rng.uniform(22, 36)
+        H_ = (540 - 2 * m * 0.6 - gap * (n - 1))
+        hs = [rng.uniform(0.7, 1.3) for _ in range(n)]
+        hs = [h / sum(hs) * H_ for h in hs]
+        y = m * 0.6
+        for k in range(n):
+            col = blocks[k % len(blocks)]
+            c.rect(m, y, 960 - 2 * m, hs[k], fill=lin(90, lighten(col, 0.08), col, darken(col, 0.1)),
+                   soft=rng.randint(10, 22))
+            c.rect(m + 20, y + 15, 960 - 2 * m - 40, hs[k] * 0.5, fill=A(lighten(col, 0.2), 25), soft=25)
+            y += hs[k] + gap
+        p = rng.choice([
+            f"a colour field painting with soft-edged stacked rectangles in {words}",
+            f"abstract expressionist colour field: {['', '', 'two', 'three'][n]} glowing rectangles on "
+            f"{_a(color_word(ground))} ground",
+            f"Make a colour field painting, {words}, soft blurred edges",
+            f"meditative colour-field abstraction of stacked hazy rectangles, {words}",
+        ])
+    elif mode == "squares":
+        pal = rng.choice([["#e8c547", "#f2a541", "#d95d39", "#7a2e2a"], ["#c9d6df", "#8fb3c9", "#4f7a9a", "#1f3a5a"],
+                          ["#f2e6c8", "#e0b86a", "#9a7a3a", "#4a3a1a"], ["#d8e8c8", "#9ac49a", "#5a9a6a", "#2a5a3a"]])
+        if rng.random() < 0.5:
+            pal = pal[::-1]
+        c.bg("#efe9dc")
+        S = 500
+        x0, y0 = 480 - S / 2, 20
+        if rng.random() < 0.4:
+            pal = pal[:3]
+        for k, col in enumerate(pal):
+            s = S * (1 - k * (0.2 if len(pal) == 4 else 0.26))
+            c.rect(480 - s / 2, y0 + (S - s) * 0.75, s, s, fill=col)
+        p = rng.choice([
+            "a nested squares colour study", "homage-to-the-square style nested squares in harmonious tones",
+            "Make concentric squares sinking toward the bottom, colour interaction study",
+            "four nested squares, mid-century colour theory painting",
+        ])
+    else:
+        c.bg(lin(0, ground, lighten(ground, 0.06), ground))
+        x = rng.uniform(200, 760)
+        zc = rng.choice(blocks[:1] + ["#f2ece0", "#111111"])
+        c.rect(x, -10, rng.choice([8, 12, 18]), 560, fill=zc)
+        p = rng.choice([
+            f"a minimalist {color_word(ground)} colour field with a single {color_word(zc)} vertical stripe",
+            "a vast flat colour field split by a thin vertical zip", "minimal abstract painting: one colour, one vertical line",
+        ])
+    return _cap(rng, p), c.dsl()
+
+
+def color_word(c):
+    from .common import color_name
+    return color_name(c)
+
+
+# ====================================================================== 16. Art deco poster
+@register("famous_art_deco", weight=1.0)
+def gen_art_deco(rng):
+    c = Canvas()
+    pal = rng.choice([
+        dict(bg=["#0d1b2a", "#1b263b"], gold="#d4af37", ray=["#1b3a5a", "#24486e"], accent="#e0c27a", sun="#f2c14e",
+             words="navy and gold"),
+        dict(bg=["#0b0b0b", "#1a1a1a"], gold="#c9a227", ray=["#222222", "#2e2e2e"], accent="#efd9a0", sun="#e8b84a",
+             words="black and gold"),
+        dict(bg=["#0f3d3a", "#14524e"], gold="#e3b55b", ray=["#18605a", "#1f746c"], accent="#f2d8a0", sun="#f2a65a",
+             words="teal and gold"),
+        dict(bg=["#3a0f2a", "#521a3c"], gold="#e8b86a", ray=["#6a2450", "#7c2e5e"], accent="#f6d6b0", sun="#ff8a65",
+             words="plum and rose gold"),
+    ])
+    c.bg(lin(90, *pal["bg"]))
+    subj = rng.choice(["tower", "tower", "sunrise", "fan"])
+    cx, cy = 480, 545 if subj != "fan" else 545
+    # sunburst rays
+    n = rng.choice([14, 18, 22])
+    R = 760
+    step = 180 / n
+    for k in range(0, n, 2):
+        a0 = 180 + k * step
+        c.shape("pie", cx - R, cy - R, 2 * R, 2 * R, adj=[a0, a0 + step], fill=pal["ray"][k // 2 % 2])
+    # stepped arches
+    for k, r in enumerate([330, 300]):
+        _arc(c, cx, cy, r, 180, 0, 6 - k * 2, pal["gold"])
+    if subj == "tower":
+        c.circle(cx, cy - 230, 120, fill=A(pal["sun"], 25), soft=40)
+        tw = rng.uniform(110, 140)
+        steps = [(tw, 290), (tw * 0.75, 350), (tw * 0.5, 400), (tw * 0.3, 430)]
+        for wdt, hgt in steps:
+            c.rect(cx - wdt / 2, 545 - hgt, wdt, hgt, fill=lin(0, darken(pal["bg"][0], 0.2), pal["ray"][1], darken(pal["bg"][0], 0.3)))
+        c.shape("tri", cx - tw * 0.15, 545 - 505, tw * 0.3, 78, fill=pal["gold"])
+        for k in range(5):
+            x = cx - tw * 0.36 + k * tw * 0.18
+            c.line(x, 545 - 270, x, 545, color=A(pal["gold"], 70), width=3)
+        for side in (-1, 1):
+            for k in range(2):
+                bx = cx + side * (170 + k * 120)
+                bw, bh = 90 - k * 10, 230 - k * 80
+                c.rect(bx - bw / 2, 545 - bh, bw, bh, fill=darken(pal["bg"][0], 0.15), stroke=pal["gold"], sw=2)
+        p = rng.choice([
+            f"an art deco poster of a skyscraper against a sunburst, {pal['words']}",
+            f"art deco sunburst poster with a stepped skyscraper and spire in {pal['words']}",
+            "1920s art deco skyline poster with radiating rays", "Make an art deco city tower poster",
+        ])
+    elif subj == "sunrise":
+        c.circle(cx, 545 - 60, 150, fill=pal["sun"], glow=(30, A(pal["sun"], 40)))
+        for k in range(4):
+            y = 545 - 150 + k * 24
+            c.rect(cx - 160, y, 320, 9 + k * 2, fill=pal["bg"][0])
+        c.rect(-10, 462, 980, 90, fill=lin(90, pal["ray"][0], pal["bg"][0]))
+        for k in range(3):
+            y = 470 + k * 26
+            c.path(_qpath([(-20 + i * 125 + k * 40, y + (10 if i % 2 else -10)) for i in range(9)]), fill="none",
+                   stroke=pal["gold"], sw=4)
+        p = rng.choice([
+            f"an art deco sunburst poster with a striped rising sun over stylised waves, {pal['words']}",
+            "art deco sunrise poster, gold rays and geometric waves", "Make a 1920s art deco sunburst over the sea",
+        ])
+    else:
+        for k in range(3):
+            r = 240 - k * 70
+            c.shape("pie", cx - r, 545 - r, 2 * r, 2 * r, adj=[180, 0],
+                    fill=[pal["gold"], pal["bg"][0], pal["accent"]][k])
+        for k in range(9):
+            a = math.radians(180 + k * 22.5)
+            c.line(cx, 545, cx + math.cos(a) * 240, 545 + math.sin(a) * 240, color=pal["bg"][0], width=4)
+        c.circle(cx, 545, 40, fill=pal["sun"])
+        p = rng.choice([
+            f"an art deco fan motif poster in {pal['words']}", "art deco sunburst with a pleated fan and gold arches",
+            "Make a geometric art deco fan and sunburst design",
+        ])
+    # symmetric gold frame lines
+    for side in (-1, 1):
+        x = 480 + side * 440
+        c.line(x, 30, x, 510, color=pal["gold"], width=3)
+        c.line(x + side * 10, 50, x + side * 10, 490, color=A(pal["gold"], 60), width=1.5)
+    c.line(40, 30, 920, 30, color=pal["gold"], width=3)
+    return _cap(rng, p), c.dsl()
+
+
+# ====================================================================== 17. Paper cut-outs
+def _cut_leaf(rng, x, y, L, ang, lobes):
+    """Organic seaweed / frond shape: deep alternating lobes along a curved axis."""
+    a = math.radians(ang)
+    ux, uy = math.cos(a), math.sin(a)
+    nx, ny = -uy, ux
+    bend = rng.uniform(-0.15, 0.15)
+
+    def at(t, off):
+        bx = x + ux * L * t + nx * L * bend * math.sin(math.pi * t)
+        by = y + uy * L * t + ny * L * bend * math.sin(math.pi * t)
+        return (bx + nx * off, by + ny * off)
+    left, right = [], []
+    for i in range(lobes):
+        t0 = 0.12 + 0.8 * i / lobes
+        wd = L * 0.36 * (1 - 0.5 * i / lobes)
+        left += [at(t0, 7), at(t0 + 0.2, wd)]
+        right += [at(t0 + 0.08, -7), at(t0 + 0.26, -wd * 0.9)]
+    return [at(0, 5)] + left + [at(1, 0)] + right[::-1] + [at(0, -5)]
+
+
+@register("famous_cutout", weight=1.0)
+def gen_cutout(rng):
+    c = Canvas()
+    pal = rng.choice([
+        (["#1f4e9c", "#f2ead8", "#e8522a"], ["#2a6a3a", "#f2c12e", "#111111", "#e8522a", "#1f4e9c"], "blue, orange and green"),
+        (["#e8522a", "#f6e7c8", "#2a6a5a"], ["#1f3a8a", "#f2c12e", "#f2ead8", "#111111"], "orange, cream and teal"),
+        (["#f2c12e", "#1f3a8a", "#f2ead8"], ["#e8522a", "#2a6a3a", "#111111", "#ff8fab"], "yellow and ultramarine"),
+        (["#ff8fab", "#2a9d8f", "#fff1d6"], ["#264653", "#f4a261", "#e76f51", "#ffffff"], "pink and teal"),
+    ])
+    panels, cutcols, words = pal
+    c.bg(panels[0])
+    mode = rng.choice(["blocks", "blocks", "single"])
+    if mode == "blocks":
+        nb = rng.randint(2, 3)
+        xs = sorted(rng.sample(range(220, 760), nb - 1))
+        edges = [0] + xs + [960]
+        for k in range(nb):
+            c.rect(edges[k], 0, edges[k + 1] - edges[k], 540, fill=panels[k % len(panels)])
+        centers = [((edges[k] + edges[k + 1]) / 2, 270) for k in range(nb)]
+    else:
+        c.rect(70, 50, 820, 440, fill=panels[1])
+        centers = [(260, 270), (480, 270), (700, 270)]
+    n = 0
+    for k, (x, y) in enumerate(centers):
+        col = rng.choice([cc for cc in cutcols if cc != panels[k % len(panels)]])
+        L = rng.uniform(260, 360)
+        ang = -90 + rng.uniform(-18, 18)
+        pts = _cut_leaf(rng, x - math.cos(math.radians(ang)) * L / 2, y - math.sin(math.radians(ang)) * L / 2,
+                        L, ang, 3)
+        c.path(_qpath(pts, closed=True), fill=col, shadow=(6, 3, A("#000000", 25)))
+        n += 1
+    # confetti cut-outs: little stars, discs and spirals
+    for _ in range(rng.randint(3, 5)):
+        x, y = rng.uniform(30, 930), rng.uniform(30, 510)
+        col = rng.choice(cutcols)
+        kind = rng.choice(["star", "star", "disc", "blob"])
+        s = rng.uniform(40, 70)
+        if kind == "star":
+            c.shape_c(rng.choice(["star5", "star8", "star6"]), x, y, s, s, fill=col, rot=rng.uniform(0, 60),
+                      adj=rng.randint(18, 30))
+        elif kind == "disc":
+            c.circle(x, y, s * 0.4, fill=col)
+        else:
+            c.path(_qpath([(x - s / 2, y), (x - s / 4, y - s / 2), (x + s / 3, y - s / 3), (x + s / 2, y + s / 4),
+                           (x, y + s / 2)], closed=True), fill=col)
+    p = rng.choice([
+        f"a paper cut-out collage of seaweed leaves on bold colour blocks, {words}",
+        f"Make a cut-paper collage with organic leaf shapes and little stars in {words}",
+        "mid-century paper cut-out composition: algae forms, stars and colour panels",
+        f"gouache cut-out shapes, playful leaves and confetti stars, {words}",
+        "a cut-out paper collage in the style of late modernist decoupage",
+    ])
+    return _cap(rng, p), c.dsl()
