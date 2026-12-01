@@ -1,0 +1,3 @@
+bg lin(90,#ff0000,#ff0000)
+ell 480 200 40 40 fill=#ff0000 glow=30,#ff0000@60
+rect 0 330 960 210 fill=lin(90,#ff0000,#ff0000)

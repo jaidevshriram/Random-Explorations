@@ -22,9 +22,9 @@ def main():
     for s in specs:
         tag, label = s.split(":", 1)
         models.append((tag, label, json.load(open(f"eval/{tag}/summary.json"))))
-    panels = [("valid_rate", "Valid, renderable slides", lambda v: 100 * v, "%"),
+    panels = [("valid_rate", "Slides with zero errors", lambda v: 100 * v, "%"),
               ("clip_first", "CLIP score, first sample", lambda v: v, ""),
-              ("clip_best_of_n", "CLIP score, best of 4", lambda v: v, "")]
+              ("clip_best_of_n", "CLIP score, best of n samples", lambda v: v, "")]
     splits = [("val", "held-out prompts"), ("novel", "novel prompts")]
     plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 15, "text.color": TEXT,
                          "axes.labelcolor": TEXT2, "xtick.color": TEXT2, "ytick.color": TEXT2})
@@ -64,7 +64,9 @@ def main():
         ax.tick_params(axis="both", length=0)
     h, l = axes[0].get_legend_handles_labels()
     fig.legend(h, l, loc="upper center", ncol=len(models), frameon=False, fontsize=15, bbox_to_anchor=(0.5, 1.0))
-    fig.tight_layout(rect=(0, 0, 1, 0.9))
+    note = " ".join(sys.argv[2:]) and "best of n: n = 4 for fine-tuned models, 2 for the base model. CLIP: ViT-B/16 prompt-image similarity."
+    fig.text(0.01, 0.01, note, color=TEXT2, fontsize=12)
+    fig.tight_layout(rect=(0, 0.04, 1, 0.9))
     fig.savefig(out, dpi=100, facecolor=SURFACE)
     print(out)
 

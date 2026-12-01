@@ -74,20 +74,31 @@ The only compute available was a **4-core CPU** (bf16 with AMX, 15 GB RAM); ther
 | Run | Init | Steps | LR | Val loss |
 |---|---|---|---|---|
 | Round 1 | base | 403 (1 epoch) | 2e-4 | 0.667 (on `data/val`) |
-| Round 2 | round-1 adapter | 300 (1 epoch) | 1e-4 | 0.920 → RESULT_R2_VAL (on `data3/val`) |
+| Round 2 | round-1 adapter | 300 (1 epoch) | 1e-4 | 0.920 → 0.468 (on `data3/val`) |
 
 The two val losses are on different val sets and are not directly comparable. The round-2
 loss starts high because the grouped format is new to the model.
 
 ## Results
 
-RESULTS_TABLE
+| Model | Zero-error slides (held-out / novel) | Shapes per slide | CLIP, first sample | CLIP, best of n | n |
+|---|---|---|---|---|---|
+| Qwen3-0.6B, prompted with the DSL spec | 50% / 40% | 5.1 / 2.2 | 21.1 / 21.3 | 23.7 / 21.7 | 2 |
+| Fine-tuned, round 1 | 89% / 89% | 28.0 / 36.4 | 24.1 / 21.4 | 27.3 / 24.2 | 4 |
+| Fine-tuned, round 2 | 93% / 83% | 30.7 / 33.1 | 25.1 / 21.9 | 27.8 / 25.1 | 4 |
+| Dataset art (target) | 100% / – | 27.1 / – | 32.7 / – | – / – | – |
+
+Every cell shows held-out / novel. The base model mostly copies the example in its instructions, or returns a slide that is one solid colour. Its CLIP scores stay near 21 because CLIP gives even almost-empty slides about 20, so CLIP gaps understate how different the outputs look. Round 2 beats round 1 on every score except the zero-error rate on novel prompts. Most of round 2's broken lines are mismatched `group`/`end` markers. Broken lines are skipped by the compiler, so every sample still produces a usable `.pptx`.
+
+**What works:** famous-art homages (Starry Night, the Great Wave, the Scream), skies, palettes, design styles, fireworks, and since round 2, coherent characters such as penguins, cabins, bears and owls. **What fails:** on unfamiliar subjects the model often substitutes one it knows, e.g. a bear for a fox or a penguin for a coffee cup. Rockets, whales and UFOs often come out empty.
 
 ![results](video/results.png)
 
+The video uses best-of-4 samples. Showcase artworks are in `video/assets/*.art`; compile any of them with `compile_dsl`.
+
 **Metrics:**
-- **Valid:** the output parses and compiles to a `.pptx`.
-- **CLIP score:** ViT-B/16 similarity between the prompt and the LibreOffice render. Shown for the first sample, and for best-of-4, where `generate.py --rerank` keeps the top-scoring sample.
+- **Zero-error:** every line parses, the file compiles to a `.pptx` and renders, and it has at least 3 shapes.
+- **CLIP score:** ViT-B/16 similarity between the prompt and the LibreOffice render. Shown for the first sample, and for best-of-n, where `generate.py --rerank` keeps the top-scoring sample.
 
 **Prompt sets:**
 - **Held-out:** 24 val prompts from the round-1 split. Prompts are templated, so 5 of the 24 prompt strings also appear in round-2 training, though with different artworks.
@@ -95,6 +106,9 @@ RESULTS_TABLE
 - **Ground truth:** the dataset's own artworks for the held-out prompts, as an upper reference.
 
 ## Usage
+
+The trained LoRA adapters (`runs/sft3/final`, a 160 MB adapter file) are not committed. To reproduce them, run `build_dataset.py`, then `run_train.sh`, then `run_train2.sh`. Run `run_pipeline.sh` for the evaluations and showcase.
+
 
 ```bash
 pip install torch transformers peft python-pptx pillow   # + LibreOffice for PNG renders
