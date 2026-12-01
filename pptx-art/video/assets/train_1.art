@@ -1,0 +1,10 @@
+bg lin(90,#d1d5dc,#c9ced6)
+rect -10 470 980 80 fill=#b1b5bc
+rect 215 45 410 410 fill=#f3f0e7 shadow=18,8,#000000@35
+rect 215 45 410 410 fill=#111111
+rect 312 142 307 307 fill=#d62a1e
+rect 221 142 77 307 fill=#1f4e9c
+rect 317 51 211 77 fill=#f3c614
+rect 221 51 83 77 fill=#1f4e9c
+rect 541 51 77 77 fill=#f3c614
+rect 215 45 410 410 fill=none stroke=#111111,4

@@ -1,0 +1,37 @@
+bg lin(90,#05091f,#0f1b45,#24356b)
+path M391 147 L392 147 M846 142 L847 142 M127 123 L128 123 M70 83 L71 83 fill=none stroke=#ffffff@85,3
+poly 211,89 283,68 283,52 286,44 319,47 314,46 322,47 325,52 331,56 333,65 341,68 fill=#121f40
+rect -10 298 980 252 fill=lin(90,#1e427d,#194474)
+poly -10,298 90,238 228,317 308,268 420,316 480,274 578,293 665,253 761,307 843,244 970,302 970,545 -10,545 fill=lin(90,#3a6e9f,#2e5e85)
+ell 373 860 1150 420 fill=lin(90,#467776,#356562:40)
+group 756 399 1.38
+line -24 -25.5 -12 -12 stroke=#ffffff@75,3
+line 24 -25.5 12 -12 stroke=#ffffff@75,9
+line 0 -40 -42 -55 stroke=#ffffff@75,9
+line 0 -40 42 -55 stroke=#ffffff@75,9
+line 16 -40 68 -59 stroke=#ffffff@75,9
+line 16 -40 12 -59 stroke=#ffffff@75,9
+ell 42 50 3.5
+ell 42 50 2
+path M 26 -46 Q 14 -52 26 -54 Q 38 -52 46 -46 fill=none stroke=#201427,2
+ell 42 112 4.5
+ell 42 112 3
+path M 26 -100 Q 14 -108 26 -106 Q 38 -108 46 -100 fill=none stroke=#201427,2
+ell 42 146 4.5
+ell 42 146 3
+path M 26 -95 Q 14 -102 26 -100 Q 38 -98 46 -95 fill=none stroke=#201427,2
+ell 42 182 4.5
+ell 42 182 3
+path M 26 -92 Q 14 -97 26 -95 Q 38 -97 46 -92 fill=none stroke=#201427,2
+ell 42 218 4.5
+ell 42 218 3
+path M 26 -83 Q 14 -89 26 -87 Q 38 -85 46 -83 fill=none stroke=#201427,2
+ell 42 254 4.5
+ell 42 254 3
+path M 26 -74 Q 14 -79 26 -76 Q 38 -75 46 -74 fill=none stroke=#201427,2
+ell 42 290 4.5
+ell 42 290 3
+path M 26 -67 Q 14 -70 26 -68 Q 38 -67 46 -67 fill=none stroke=#201427,2
+ell 42 326 4.5
+ell 42 326 3
+path M 26 -55 Q 14 -59 26 -55 Q 38 -53 46 -55 fill=none stroke=#201427,2

@@ -1,0 +1,32 @@
+bg rad(#3a3a3f,0)
+ell 480 270 200 200 fill=#8a7fd0@22 soft=40
+ell 480 270 168 168 fill=#141c3a
+ell 480 270 137 137 fill=#141c3a
+ell 480 270 106 106 fill=#141c3a
+ell 480 270 75 75 fill=#141c3a
+ell 480 270 44 44 fill=#141c3a
+ell 480 270 14 14 fill=#1a1a1f
+ell 227 344 145 145 fill=#e9b824@22 soft=11
+ell 227 344 123 123 fill=#e9b824
+ell 227 344 90 90 fill=#f2efe6
+ell 227 344 58 58 fill=#141c3a
+ell 227 344 36 36 fill=#f2efe6
+ell 227 344 14 14 fill=#f2efe6
+ell 730 501 149 149 fill=#e9b824@22 soft=15
+ell 730 501 129 129 fill=#e9b824
+ell 730 501 98 98 fill=#f2efe6
+ell 730 501 67 67 fill=#141c3a
+ell 730 501 36 36 fill=#f2efe6
+ell 730 501 15 15 fill=#f2efe6
+ell 686 422 154 154 fill=#f2efe6@22 soft=14
+ell 686 422 129 129 fill=#f2efe6
+ell 686 422 103 103 fill=#f2efe6
+ell 686 422 77 77 fill=#f2efe6
+ell 686 422 51 51 fill=#141c3a
+ell 686 422 25 25 fill=#f2efe6
+ell 686 422 9 9 fill=#1a1a1f
+ell 533 306 108 108 fill=#e9b824@22 soft=16
+ell 533 306 94 94 fill=#e9b824
+ell 533 306 69 69 fill=#f2efe6
+ell 533 306 43 43 fill=#e9b824
+ell 533 306 17 17 fill=#141c3a

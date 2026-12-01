@@ -1,0 +1,48 @@
+bg lin(90,#5b84bf,#bda4d4,#f7c8b6,#ffe2c2)
+ell 150 109 106 106 fill=#fff1d6@22 soft=50
+ell 150 109 41 41 fill=#fff1d6 glow=21,#fff1d6@55
+cloud 840 87 156 76 fill=#ffffff@79
+cloud 359 123 140 66 fill=#ffffff@78
+cloud 574 100 188 83 fill=#ffffff@74
+path M69 357 Q79 338 99 338 fill=none stroke=#6e5439,16
+path M119 365 Q129 346 149 346 fill=none stroke=#6e5439,12
+ell 103 328 16 8 fill=#f4a261 rot=335
+ell 213 323 16 8 fill=#f4a261 rot=10
+ell 210 320 16 8 fill=#f4a261 rot=345
+ell 317 326 16 8 fill=#f4a261 rot=335
+ell 427 327 16 8 fill=#f4a261 rot=10
+ell 527 331 16 8 fill=#f4a261 rot=345
+ell 634 335 16 8 fill=#f4a261 rot=10
+path M243 342 Q253 332 273 342 fill=none stroke=#6e5439,14
+path M273 332 Q283 322 303 332 fill=none stroke=#6e5439,14
+ell 308 294 16 8 fill=#f4a261 rot=335
+ell 411 296 16 8 fill=#f4a261 rot=345
+ell 409 294 16 8 fill=#f4a261 rot=10
+ell 517 294 16 8 fill=#f4a261 rot=345
+ell 615 297 16 8 fill=#f4a261 rot=335
+ell 724 301 16 8 fill=#f4a261 rot=10
+ell 830 307 16 8 fill=#f4a261 rot=335
+ell 927 310 16 8 fill=#f4a261 rot=10
+path M481 361 Q491 351 501 361 fill=none stroke=#6e5439,14
+path M501 351 Q511 341 521 351 fill=none stroke=#6e5439,14
+ell 538 312 16 8 fill=#f4a261 rot=335
+ell 643 312 16 8 fill=#f4a261 rot=345
+ell 636 312 16 8 fill=#f4a261 rot=10
+ell 737 312 16 8 fill=#f4a261 rot=345
+ell 834 316 16 8 fill=#f4a261 rot=10
+ell 931 319 16 8 fill=#f4a261 rot=335
+ell 1029 324 16 8 fill=#f4a261 rot=10
+path M38 334 Q48 324 58 334 fill=none stroke=#6e5439,14
+path M58 324 Q68 314 78 324 fill=none stroke=#6e5439,14
+ell 73 286 16 8 fill=#f4a261 rot=335
+ell 83 284 16 8 fill=#f4a261 rot=345
+ell 93 284 16 8 fill=#f4a261 rot=10
+ell 103 286 16 8 fill=#f4a261 rot=345
+ell 113 286 16 8 fill=#f4a261 rot=335
+path M757 361 Q767 351 777 361 fill=none stroke=#6e5439,14
+path M777 351 Q787 341 797 351 fill=none stroke=#6e5439,14
+ell 757 322 16 8 fill=#f4a261 rot=335
+ell 872 322 16 8 fill=#f4a261 rot=345
+ell 871 322 16 8 fill=#f4a261 rot=10
+ell 981 322 16 8 fill=#f4a261 rot=335
+ell 1078 326 16 8 fill=#f4a261 rot=345

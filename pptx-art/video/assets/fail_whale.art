@@ -1,0 +1,12 @@
+bg lin(90,#321b4e,#8e3b5f,#e86f5a,#ffca70)
+ell 149 148 103 103 fill=#ffe3a3@22 soft=48
+ell 149 148 40 40 fill=#ffe3a3 glow=20,#ffe3a3@55
+rect -10 273 980 267 fill=lin(90,#906250,#11345c)
+rect 180 283 96 3 fill=#ffe3a3@55
+rect 201 311 79 3 fill=#ffe3a3@43
+rect 222 339 72 3 fill=#ffe3a3@31
+path M222 347 L343 347 M216 372 L354 372 M135 338 L210 338 fill=none stroke=#ffe3a3@30,2
+path M503 294 L567 294 M158 423 L295 423 fill=none stroke=#ffe3a3@30,2
+group 314 364 0.66
+ell -190 -20 47 12 fill=#2a9d8f rot=10
+ell -179 -50 29 9 fill=#f3f0e8 rot=10

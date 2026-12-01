@@ -253,10 +253,13 @@ def scene_image(sc, n):
 def scene_grid(sc, n):
     arts = [Image.open(still(a, 640)) for a in sc["arts"]]
     cols = sc.get("cols", 4)
+    caps = sc.get("prompts")
     rows = (len(arts) + cols - 1) // cols
-    gw = (1760 - (cols - 1) * 20) // cols
+    cap_h = 52 if caps else 0
+    gw = min((1760 - (cols - 1) * 20) // cols, int(((880 - (rows - 1) * 20) / rows - cap_h) * 16 / 9))
     gh = gw * 9 // 16
-    top = 150 + max(0, (880 - rows * (gh + 20)) // 2)
+    left = (W - (cols * gw + (cols - 1) * 20)) // 2
+    top = 150 + max(0, (880 - rows * (gh + cap_h + 20) + 20) // 2)
     for i in range(n):
         im, d = canvas()
         if sc.get("title"):
@@ -265,7 +268,10 @@ def scene_grid(sc, n):
             if i < j * 3:
                 continue
             r, c = divmod(j, cols)
-            paste_art(im, a, (80 + c * (gw + 20), top + r * (gh + 20), gw, gh), radius=10, shadow=False)
+            x0, y0 = left + c * (gw + 20), top + r * (gh + cap_h + 20)
+            paste_art(im, a, (x0, y0, gw, gh), radius=10, shadow=False)
+            if caps:
+                d.text((x0 + gw // 2, y0 + gh + 10), caps[j], font=F_SMALL, fill=DIM, anchor="ma")
         yield im
 
 

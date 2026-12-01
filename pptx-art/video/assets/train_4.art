@@ -1,0 +1,5 @@
+bg #14213d
+ell 280 270 150 150 fill=#8ecae6
+pie 603 286 160 160 fill=#fca311 adj=0,180
+rect 160 255 640 30 fill=#e63946 rot=45
+line 355 0 355 540 stroke=#f1ede4,3

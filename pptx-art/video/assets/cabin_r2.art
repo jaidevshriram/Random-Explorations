@@ -1,0 +1,29 @@
+bg lin(90,#05081f,#0f1945,#24346b)
+ell 868 88 1 1 fill=#ffffff@73
+ell 70 207 1 1 fill=#ffffff@64
+ell 95 42 1 1 fill=#ffffff@79
+ell 763 122 2 2 fill=#ffffff@80
+ell 39 229 1 1 fill=#ffffff@82
+ell 21 17 2 2 fill=#ffffff@85
+ell 120 350 302 212 fill=#8597cc@25 soft=150
+ell 578 434 253 157 fill=#8597cc@25 soft=150
+path M-10 432 C31 430 153 416 235 415 C317 415 398 432 480 431 C562 431 643 415 725 416 C807 417 929 439 970 442 L970 545 L-10 545 Z fill=#3d486d
+rect 285 444 12 45 fill=#24273c
+tri 263 375 78 82 fill=#313858
+tri 271 332 55 82 fill=#3d486d
+tri 280 289 32 82 fill=#808797
+rect 866 452 12 46 fill=#24273c
+tri 845 379 79 82 fill=#313858
+tri 854 334 56 82 fill=#3d486d
+tri 864 289 33 82 fill=#808797
+ell 369 851 1150 420 fill=lin(90,#b6c6e8,#93a7c0:40)
+group 425 476 2.33
+ell -19 -25.5 47.5 47.5 fill=#ff595e@18 soft=24
+rect -47.5 -57 95 57 fill=#e9dcc9
+tri -59 -100 118 44 fill=#8e6a4f
+rect 17 -97 11.5 21 fill=#a38a6e
+rect -33.5 -40 21 17 fill=#ffd27a glow=8,#ffd27a@60
+rect 5 -35.5 19 35.5 fill=#8c664c
+end
+path M658 470 L659 470 M910 431 L911 431 M38 455 L39 455 M256 509 L257 509 M400 479 L401 479 fill=none stroke=#ffffff@90,8
+path M216 398 L217 398 M904 487 L905 487 M448 393 L449 393 M747 394 L748 394 M399 402 L400 402 fill=none stroke=#ffffff@75,5

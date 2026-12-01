@@ -1,0 +1,40 @@
+bg lin(90,#88cbc0,#88b0d0)
+ell 520 160 1 1 fill=#ffffff@59
+ell 659 156 1 1 fill=#ffffff@76
+ell 651 194 1 1 fill=#ffffff@77
+ell 641 170 1 1 fill=#ffffff@59
+ell 649 179 1 1 fill=#ffffff@86
+ell 726 256 1 1 fill=#ffffff@79
+ell 573 276 1 1 fill=#ffffff@53
+ell 600 121 1 1 fill=#ffffff@56
+ell 732 214 1 1 fill=#ffffff@67
+path M-20 440 Q480 420 980 440 fill=none stroke=#9ac8e0,26
+path M-20 472 Q480 452 980 472 fill=none stroke=#d8e9f2,20
+path M-20 504 Q480 484 980 504 fill=none stroke=#ffb6c1,14
+ell 158 497 54 8 fill=#1a1a2e@22
+ell 47 445 54 8 fill=#1a1a2e@22
+ell 177 463 54 8 fill=#1a1a2e@22
+ell 330 458 54 8 fill=#1a1a2e@22
+ell 492 463 54 8 fill=#1a1a2e@22
+ell 700 455 54 8 fill=#1a1a2e@22
+ell 54 493 54 8 fill=#1a1a2e@22
+ell 304 498 54 8 fill=#1a1a2e@22
+ell 388 489 54 8 fill=#1a1a2e@22
+ell 240 503 54 8 fill=#1a1a2e@22
+ell 614 476 54 8 fill=#1a1a2e@22
+ell 230 492 54 8 fill=#1a1a2e@22
+ell 437 500 54 8 fill=#1a1a2e@22
+ell 352 504 54 8 fill=#1a1a2e@22
+ell 531 494 54 8 fill=#1a1a2e@22
+ell 116 500 54 8 fill=#1a1a2e@22
+ell 281 506 54 8 fill=#1a1a2e@22
+ell 30 503 54 8 fill=#1a1a2e@22
+ell 80 505 54 8 fill=#1a1a2e@22
+ell 243 507 54 8 fill=#1a1a2e@22
+ell 81 497 54 8 fill=#1a1a2e@22
+ell 624 503 54 8 fill=#1a1a2e@22
+ell 50 495 54 8 fill=#1a1a2e@22
+ell 430 501 54 8 fill=#1a1a2e@22
+ell 524 495 54 8 fill=#1a1a2e@22
+ell 607 500 54 8 fill=#1a1a2e@22
+ell 449 501 54 8 fill=#1a1a2e@22

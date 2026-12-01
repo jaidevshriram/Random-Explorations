@@ -1,0 +1,18 @@
+bg lin(90,#935a97,#c69382,#f7ca6e)
+ell 820 84 101 101 fill=#f8cc6e@22 soft=47
+ell 820 84 39 39 fill=#f8cc6e glow=19,#f8cc6e@55
+ell 112 415 423 111 fill=#945b96
+ell 788 460 537 123 fill=#945b96
+ell 324 512 397 122 fill=#733b96
+ell 764 538 397 153 fill=#733b96
+ell 425 855 1150 420 fill=lin(90,#915897,#753c99:40)
+group 358 485 2.24
+rect -47.5 -57 95 57 fill=#a0522d
+tri -59 -100 118 44 fill=#5d4037
+rect 17 -97 11.5 21 fill=#703920
+rect -33.5 -40 21 17 fill=#cba08c
+rect 5 -35.5 19 35.5 fill=#68351d
+ell 23 -109.5 5 5 fill=#e8edf5@60
+ell 30.5 -123 7 7 fill=#e8edf5@45
+ell 38 -136 9.5 9.5 fill=#e8edf5@30
+end

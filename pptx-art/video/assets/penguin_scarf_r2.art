@@ -1,0 +1,37 @@
+bg lin(90,#74c6f2,#dff4ff)
+ell 820 110 40 40 fill=#fff3b5 glow=20,#fff3b5@55
+cloud 183 75 136 68 fill=#ffffff@85
+cloud 423 85 191 84 fill=#ffffff@85
+poly 237,340 328,250 421,250 521,340 fill=lin(90,#e9f5fc,#dff1fb)
+poly 268,281 328,264 378,278 433,281 fill=lin(90,#e9f5fc,#dff1fb)
+rect -10 330 980 220 fill=lin(90,#7cc6e0,#3f8fc0)
+ell 480 593 600 100 fill=lin(90,#ffffff,#d6eaf7)
+ell 700 502 3 3 fill=#ffffff@85
+ell 155 508 2 2 fill=#ffffff@85
+ell 390 530 4 4 fill=#ffffff@85
+ell 420 483 3 3 fill=#ffffff@85
+ell 630 527 3 3 fill=#ffffff@85
+ell 513 474 3 3 fill=#ffffff@85
+ell 814 507 4 4 fill=#ffffff@85
+ell 270 475 2 2 fill=#ffffff@85
+ell 237 531 56 8 fill=#1a1a2e@22
+group 237 533 1.26
+ell -47 -188 14 36 fill=#2e3a53 rot=22
+ell 47 -188 14 36 fill=#2e3a53 rot=338
+ell 0 -63 52 80 fill=#33415c
+ell 0 -53 38 58 fill=#ffffff
+ell -15 -118 22 20 fill=#ffffff
+ell 15 -118 22 20 fill=#ffffff
+ell -16 -119 7 8 fill=#2b2b3a
+ell -13.5 -127 2.5 2.5 fill=#ffffff
+ell 16 -119 7 8 fill=#2b2b3a
+ell 18.5 -127 2.5 2.5 fill=#ffffff
+ell -30 -101 9 5 fill=#ff8fa3@55
+ell 30 -101 9 5 fill=#ff8fa3@55
+tri -7.5 -105.5 15 11 fill=#f7a440 flip=v
+ell -18 -3 16 7 fill=#f7a440
+ell 18 -3 16 7 fill=#f7a440
+chord -42 -166.5 66 81.5 fill=#ff8fab adj=180,0
+rrect -43 -154 68 15 fill=#e63946 adj=50
+ell 0 -166 10 10 fill=#c4303c
+end

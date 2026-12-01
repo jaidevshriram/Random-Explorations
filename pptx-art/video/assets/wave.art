@@ -1,0 +1,34 @@
+bg lin(90,#9d9480,#ddd1b3:30,#f0e6cc)
+poly 576,430 675,378 695,378 795,430 fill=#2c3f63
+poly 646,399 675,378 695,378 714,399 693,394 681,400 669,393 fill=#f6f0e2
+rect -10 426 980 140 fill=lin(90,#2f5f92,#1b3765)
+path M-10 545 L-10 322 Q50 183 220 117 Q340 60 430 59 Q520 58 585 130 Q620 200 560 234 Q520 202 470 182 Q420 163 410 211 Q400 245 455 284 Q510 330 585 348 Q650 336 725 318 Q780 317 850 346 Q910 310 970 346 L970 545 Z fill=lin(20,#1b3765,#2f5f92:75,#86abc8)
+path M150 348 Q340 245 420 223 fill=none stroke=#8a6cc4,4.56791
+path M185 375 Q365 290 445 268 fill=none stroke=#8a6cc4,4.26172
+path M220 400 Q380 315 460 290 fill=none stroke=#8a6cc4,4.91058
+path M245 425 Q385 350 465 325 fill=none stroke=#8a6cc4,4.8842
+path M195 473 Q355 412 445 395 fill=none stroke=#8a6cc4,4.76323
+path M140 501 Q320 426 410 408 fill=none stroke=#8a6cc4,4.60969
+path M205 529 Q355 465 455 449 fill=none stroke=#8a6cc4,4.29657
+path M200 549 Q310 481 410 465 fill=none stroke=#8a6cc4,4.67927
+path M190 568 Q310 500 410 482 fill=none stroke=#8a6cc4,4.31226
+path M195 588 Q325 520 425 503 fill=none stroke=#8a6cc4,4.5999
+path M205 609 Q315 540 415 522 fill=none stroke=#8a6cc4,4.80908
+path M185 626 Q325 562 425 546 fill=none stroke=#8a6cc4,4.5712
+path M220 644 Q340 581 440 564 fill=none stroke=#8a6cc4,4.44293
+path M150 658 Q320 594 410 578 fill=none stroke=#8a6cc4,4.66685
+path M190 674 Q320 609 420 593 fill=none stroke=#8a6cc4,4.98856
+path M195 689 Q335 624 435 608 fill=none stroke=#8a6cc4,4.45119
+path M165 705 Q325 639 425 623 fill=none stroke=#8a6cc4,4.8073
+path M180 721 Q320 656 420 640 fill=none stroke=#8a6cc4,4.90917
+path M215 738 Q335 674 435 658 fill=none stroke=#8a6cc4,4.87621
+path M210 755 Q330 685 420 669 fill=none stroke=#8a6cc4,4.94398
+path M180 772 Q310 704 410 687 fill=none stroke=#8a6cc4,4.89788
+path M215 790 Q335 726 435 709 fill=none stroke=#8a6cc4,4.43449
+path M195 806 Q325 742 425 725 fill=none stroke=#8a6cc4,4.74022
+path M220 824 Q340 760 440 743 fill=none stroke=#8a6cc4,4.8745
+path M210 837 Q320 774 420 757 fill=none stroke=#8a6cc4,4.70027
+path M215 853 Q325 789 425 763 fill=none stroke=#8a6cc4,4.65791
+path M180 868 Q310 813 410 768 fill=none stroke=#8a6cc4,4.71807
+path M185 884 Q325 829 425 813 fill=none stroke=#8a6cc4,4.75665
+path M180 900 Q310 835 410 818 fill=none stroke=#8a6cc4,4.63712

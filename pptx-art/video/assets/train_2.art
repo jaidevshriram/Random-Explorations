@@ -1,0 +1,26 @@
+bg #f3d6d4
+rect -5 438 970 112 fill=lin(90,#b0c0a4,#95a589)
+rect -5 438 970 5 fill=#c3cfba
+path M483 345 Q439 264 347 259 Q386 347 483 345 Z fill=lin(303,#628e58,#447039)
+path M482 345 Q530 276 477 210 Q436 279 482 345 Z fill=lin(359,#6c9d60,#4d7f41)
+path M494 345 Q574 318 589 236 Q498 252 494 345 Z fill=lin(41,#628e58,#447039)
+path M470 357 Q411 301 377 246 fill=none stroke=#548946,4
+path M475 357 Q448 291 432 225 fill=none stroke=#548946,4
+line 479 357 471 185 stroke=#548946,4
+path M487 357 Q530 268 554 179 fill=none stroke=#548946,4
+ell 480 517 93 10 fill=#000000@28 soft=11
+rect 450 337 60 68 fill=lin(0,#b6c6ab,#9db38f,#7e8f72:100)
+rrect 412 394 137 123 fill=lin(0,#b6c6ab,#9db38f,#7e8f72:100) adj=45
+rrect 444 331 72 12 fill=#7e8f72 adj=50
+star8 495 120 118 118 fill=#6684ce rot=45 adj=32
+ell 554 179 19 19 fill=rad(#fff1a8,#f0b429)
+star8 415 128 113 113 fill=#e3b6c1 rot=45 adj=32
+ell 471 185 18 18 fill=rad(#fff1a8,#f0b429)
+star8 384 178 95 95 fill=#e7e4df rot=34 adj=32
+ell 432 225 15 15 fill=rad(#fff1a8,#f0b429)
+star8 331 200 92 92 fill=#6684ce rot=1 adj=32
+ell 377 246 15 15 fill=rad(#fff1a8,#f0b429)
+star8 439 215 85 85 fill=#6684ce rot=30 adj=32
+ell 482 257 13 13 fill=rad(#fff1a8,#f0b429)
+star8 499 219 99 99 fill=#e7e4df rot=32 adj=32
+ell 548 268 16 16 fill=rad(#fff1a8,#f0b429)

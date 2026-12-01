@@ -1,0 +1,34 @@
+bg lin(90,#060122:0,#1b0b5c:20,#6b1f70:40,#ff3c8e:58)
+path M758 203 L759 203 M844 352 L845 352 M872 135 L873 135 M732 187 L733 187 M933 133 L934 133 M541 185 L542 185 fill=none stroke=#ffffff@75,2
+path M455 73 L456 73 M829 276 L830 276 M328 131 L329 131 M738 13 L739 13 M892 211 L893 211 M436 295 L437 295 fill=none stroke=#ffffff,3.5
+ell 330 204 236 236 fill=rad(#ff3d8b@55,#ff3d8b@0:70) soft=71
+ell 330 204 107 107 fill=lin(90,#fff3a0,#ff86ac,#8c5a7c)
+rect -11 319 98 295 fill=lin(0,#b6e4f7,#8cb3d4,#58818f)
+rect 23 341 10 11 fill=#f4f1ea@55
+rect 43 373 10 11 fill=#f4f1ea@55
+rect 62 405 10 11 fill=#f4f1ea@55
+rect 81 437 10 11 fill=#f4f1ea@55
+rect 100 468 10 11 fill=#f4f1ea@55
+rect 119 499 98 12 fill=#8492c4@85 rot=68
+rect 274 358 92 147 fill=lin(0,#56708c,#243f52)
+rect 324 382 10 17 fill=#e8f0ff@75
+rect 370 406 10 17 fill=#e8f0ff@75
+rect 433 428 10 17 fill=#e8f0ff@75
+rect 477 451 10 17 fill=#e8f0ff@75
+rect 547 474 10 17 fill=#e8f0ff@75
+rect 637 429 104 15 fill=#6e82b8@85 rot=356
+rect 377 459 76 12 fill=#7787b5@85 rot=56
+rect 779 348 75 11 fill=#6a85c4@85 rot=37
+rect 120 371 10 15 fill=#e8f0ff@55
+rect 182 397 10 15 fill=#e8f0ff@55
+rect 244 423 10 15 fill=#e8f0ff@55
+rect 306 449 10 15 fill=#e8f0ff@55
+rect 368 474 10 15 fill=#e8f0ff@55
+rect 430 356 78 12 fill=#6e82b8@85 rot=22
+rect 535 411 95 10 fill=#6e82b8@85 rot=108
+rect 530 444 10 16 fill=#e8f0ff@55
+rect 598 468 10 16 fill=#e8f0ff@55
+rect 665 493 10 16 fill=#e8f0ff@55
+rect 725 517 10 16 fill=#e8f0ff@55
+path M587 509 L588 509 M191 290 L192 290 M774 185 L775 185 M774 100 L775 100 M252 159 L253 159 fill=none stroke=#ffffff,8
+path M433 38 L434 38 M264 128 L265 128 M312 181 L313 181 M40 177 L41 177 M827 70 L828 70 M428 21 L429 21 fill=none stroke=#ffffff,6

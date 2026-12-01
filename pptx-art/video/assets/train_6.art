@@ -1,0 +1,28 @@
+bg lin(90,#78bbe2,#ceeaf3)
+ell 815 86 30 30 fill=#fff3c4 glow=24,#fff3c4@50
+cloud 16 10 149 82 fill=#ffffff@90
+rect -34 238 285 215 fill=#b5e48c
+rect -38 228 293 14 fill=#ffffff
+rect 14 267 46 61 fill=lin(90,#d9f0ff,#8fb8de) stroke=#ffffff,3
+rect 157 267 46 61 fill=lin(90,#d9f0ff,#8fb8de) stroke=#ffffff,3
+arch 109 382 90 52 fill=#7f5539 stroke=#ffffff,3 rot=270
+trap 249 187 276 36 fill=#8d5a4a adj=22
+rect 251 221 272 232 fill=#bde0fe
+arch 286 266 65 46 fill=lin(90,#d9f0ff,#8fb8de) stroke=#ffffff,3 rot=270
+arch 422 266 65 46 fill=lin(90,#d9f0ff,#8fb8de) stroke=#ffffff,3 rot=270
+arch 394 390 73 52 fill=#6b2737 stroke=#ffffff,3 rot=270
+poly 514,214 644,122 773,214 fill=#8d5a4a
+rect 522 212 242 241 fill=#9ad0c2
+arch 552 261 62 46 fill=lin(90,#d9f0ff,#8fb8de) stroke=#ffffff,3 rot=270
+arch 673 261 62 46 fill=lin(90,#d9f0ff,#8fb8de) stroke=#ffffff,3 rot=270
+arch 601 384 86 52 fill=#7f5539 stroke=#ffffff,3 rot=270
+trap 763 201 224 36 fill=#8d5a4a adj=22
+rect 765 235 220 218 fill=#e5989b
+rect 797 259 46 72 fill=lin(90,#d9f0ff,#8fb8de) stroke=#ffffff,3
+rect 907 259 46 72 fill=lin(90,#d9f0ff,#8fb8de) stroke=#ffffff,3
+arch 830 382 90 52 fill=#1d3557 stroke=#ffffff,3 rot=270
+rect 0 451 960 22 fill=lin(90,#d8d2c8,#b9b1a5)
+rect 0 473 960 67 fill=#4a4e5a
+rect 70 504 120 6 fill=#ffffff@70
+rect 400 504 120 6 fill=#ffffff@70
+rect 730 504 120 6 fill=#ffffff@70

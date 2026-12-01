@@ -1,0 +1,24 @@
+bg lin(90,#a2695a,#8a584e)
+rect 111 293 344 194 fill=#b29d8d
+rect 667 293 344 194 fill=#b29d8d
+rect 111 393 344 153 fill=#c5c2b9
+rect 667 393 344 153 fill=#c5c2b9
+rect 111 493 344 114 fill=#d9d5c7
+rect 667 493 344 114 fill=#d9d5c7
+rect 111 593 344 65 fill=#e3d2b9
+rect 667 593 344 65 fill=#e3d2b9
+rect 331 343 210 337 fill=#5a3a2a
+rect 567 343 210 337 fill=#5a3a2a
+rect 431 407 160 133 fill=#2a1b14
+rect 583 407 160 133 fill=#2a1b14
+rect 431 467 120 53 fill=#6a4f4f
+rect 583 467 120 53 fill=#6a4f4f
+rect 431 503 90 75 fill=#2a1b14
+rect 583 503 90 75 fill=#2a1b14
+rect 431 532 60 40 fill=#3f2f26
+rect 583 532 60 40 fill=#3f2f26
+ell 478 437 16 16 fill=#f29d5d
+ell 468 463 20 20 fill=#d9572e
+ell 458 523 20 20 fill=#f29d5d
+ell 488 503 22 22 fill=#f29d5d
+ell 498 497 14 14 fill=#f29d5d
