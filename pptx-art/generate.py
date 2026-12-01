@@ -67,23 +67,44 @@ def chat(tok, prompt, system=None):
 
 @torch.no_grad()
 def generate(tok, model, prompts, n=1, temperature=0.8, top_p=0.95, max_new_tokens=1700, system=None,
-             batch_size=8, seed=0):
-    """Returns list (per prompt) of n DSL strings."""
-    torch.manual_seed(seed)
+             batch_size=8, seed=0, cache=None):
+    """Returns list (per prompt) of n DSL strings.
+
+    cache: optional JSONL path; each finished batch is appended there and
+    batches already in it are skipped, so an interrupted run resumes."""
+    import json
     flat = [(i, p) for i, p in enumerate(prompts) for _ in range(n)]
     outs = [[] for _ in prompts]
+    done = {}
+    if cache and os.path.exists(cache):
+        for line in open(cache):
+            try:
+                r = json.loads(line)
+            except ValueError:
+                continue
+            done[r["b"]] = r["outs"]
     for b in range(0, len(flat), batch_size):
         chunk = flat[b:b + batch_size]
+        if b in done and len(done[b]) == len(chunk):
+            for (i, _), s in zip(chunk, done[b]):
+                outs[i].append(s)
+            continue
+        torch.manual_seed(seed + b)
         texts = [chat(tok, p, system) for _, p in chunk]
         enc = tok(texts, return_tensors="pt", padding=True, add_special_tokens=False)
         gen = model.generate(**enc, do_sample=temperature > 0, temperature=temperature if temperature > 0 else None,
                              top_p=top_p if temperature > 0 else None, max_new_tokens=max_new_tokens,
                              pad_token_id=tok.pad_token_id, eos_token_id=tok.convert_tokens_to_ids("<|im_end|>"),
                              stopping_criteria=StoppingCriteriaList([RunawayLineStop(tok, enc["input_ids"].shape[1])]))
+        batch_out = []
         for (i, _), g in zip(chunk, gen[:, enc["input_ids"].shape[1]:]):
             s = tok.decode(g, skip_special_tokens=True)
             s = re.sub(r"<think>.*?</think>", "", s, flags=re.S).strip()
             outs[i].append(clean_output(s))
+            batch_out.append(outs[i][-1])
+        if cache:
+            with open(cache, "a") as f:
+                f.write(json.dumps({"b": b, "outs": batch_out}) + "\n")
     return outs
 
 
@@ -108,7 +129,8 @@ def main():
     os.makedirs(a.out, exist_ok=True)
     tok, model = load_model(a.adapter)
     t = time.time()
-    outs = generate(tok, model, prompts, n=a.n, temperature=a.temperature, batch_size=a.batch_size)
+    outs = generate(tok, model, prompts, n=a.n, temperature=a.temperature, batch_size=a.batch_size,
+                    cache=os.path.join(a.out, "gen_cache.jsonl"))
     print(f"generated {len(prompts) * a.n} samples in {time.time() - t:.0f}s")
     from pptart.render import render_pngs
     for p, samples in zip(prompts, outs):

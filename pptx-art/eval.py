@@ -55,7 +55,8 @@ def main():
         tok, model = load_model(a.adapter)
         system = BASELINE_SYSTEM if a.baseline else None
         samples = generate(tok, model, [p for _, p, _ in items], n=a.n, temperature=a.temperature, batch_size=a.batch_size,
-                           system=system, max_new_tokens=1600)
+                           system=system, max_new_tokens=1600,
+                           cache=os.path.join(out, "gen_cache.jsonl"))
 
     recs, pptxs = [], []
     for i, ((split, prompt, _), ss) in enumerate(zip(items, samples)):
