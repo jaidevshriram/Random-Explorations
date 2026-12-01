@@ -322,7 +322,7 @@ def main():
             inputs += ["-i", audio]
             idx = len(inputs) // 2 - 1
             ms = int((t + 0.4) * 1000)
-            filt.append(f"[{idx}:a]adelay={ms}|{ms}[a{idx}]")
+            filt.append(f"[{idx + 1}:a]adelay={ms}|{ms}[a{idx}]")  # input 0 is the silent video
         t += dur
     if filt:
         mix = "".join(f"[a{i}]" for i in range(len(filt)))
