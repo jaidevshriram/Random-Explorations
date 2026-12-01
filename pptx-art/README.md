@@ -132,6 +132,6 @@ Other scripts:
 ## Caveats and next steps
 
 - **Not opened in Microsoft PowerPoint:** files were checked with LibreOffice Impress (render and GUI) and python-pptx, not desktop PowerPoint or an XSD schema.
-- **Small model, small compute:** a 0.6B model trained on one CPU for a few hours. The obvious next step is a bigger base (Qwen3-4B or 8B) on GPUs, e.g. on Modal.
+- **Small model, small compute:** a 0.6B model trained on one 4-core CPU for about 13 hours across two rounds. The obvious next step is a bigger base (Qwen3-4B or 8B) on GPUs, e.g. on Modal.
 - **Possible RL stage:** an RL stage (GRPO) that rewards CLIP or aesthetic scores directly, now that validity is near-solved.
 - **CLIP is a crude judge** of art quality. It rewards recognisable subjects more than composition.

@@ -55,7 +55,7 @@
     "Round 1: 3,225 examples, flat coordinates",
     "Round 2: 2,400 examples with grouped objects",
     "and compositional scenes, continued from round 1",
-    "About 10 hours of training in total, no GPU"
+    "About 13 hours of CPU training in total, no GPU"
    ],
    "say": "Training used Qwen three, six hundred million parameters, with a LoRA adapter, on nothing but a four core CPU. Round one learned backgrounds and palettes well, but its animals fell apart. Round two retrained on grouped objects and mixed scenes."
   },
