@@ -39,6 +39,20 @@ def encode(tok, prompt, dsl):
     return ids, labels
 
 
+def encode_segments(tok, segs):
+    """Multi-turn tool-calling session: [[text, trainable], ...]; loss only on trainable text."""
+    ids, labels = [], []
+    for text, tr in segs:
+        t = tok(text, add_special_tokens=False)["input_ids"]
+        ids += t
+        labels += t if tr else [-100] * len(t)
+    return ids, labels
+
+
+def enc_rec(tok, r):
+    return encode_segments(tok, r["segments"]) if "segments" in r else encode(tok, r["prompt"], r["dsl"])
+
+
 def load(path):
     with open(path) as f:
         return [json.loads(l) for l in f]
@@ -67,8 +81,8 @@ def main():
     tok = AutoTokenizer.from_pretrained(BASE)
     train = load(os.path.join(a.data, "train.jsonl"))
     val = load(os.path.join(a.data, "val.jsonl"))[:40]
-    train_enc = [encode(tok, r["prompt"], r["dsl"]) for r in train]
-    val_enc = [encode(tok, r["prompt"], r["dsl"]) for r in val]
+    train_enc = [enc_rec(tok, r) for r in train]
+    val_enc = [enc_rec(tok, r) for r in val]
 
     # epoch order: shuffled, fixed by seed so resume is deterministic
     order = []
