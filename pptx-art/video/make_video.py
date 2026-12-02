@@ -14,7 +14,8 @@ spec.json:
    {"type": "compare", "prompt": "...", "left": "base.art", "right": "sft.art",
     "left_label": "...", "right_label": "...", "say": "..."},
    {"type": "image", "path": "chart.png", "title": "...", "say": "..."},
-   {"type": "grid", "arts": ["a.art", ...], "prompts": [...], "title": "...", "say": "..."}
+   {"type": "grid", "arts": ["a.art", ...], "prompts": [...], "title": "...", "say": "..."},
+   {"type": "agent", "transcript": "episode.txt", "prompt": "...", "label": "...", "say": "..."}
  ]
 }
 """
@@ -32,7 +33,11 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
 from pptart.dsl import compile_buildup, compile_dsl, parse  # noqa: E402
+from pptart.dsl import build_pptx  # noqa: E402
 from pptart.render import render_deck, render_pngs  # noqa: E402
+from pptart.tools import Session, parse_calls, run_turn  # noqa: E402
+
+PRE_ASSIST = "<|im_start|>assistant\n<think>\n\n</think>\n\n"
 
 W, H, FPS = 1920, 1080, 30
 BG = (14, 15, 20)
@@ -117,6 +122,51 @@ def duration(path):
     r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", path],
                        capture_output=True, text=True)
     return float(r.stdout.strip())
+
+
+def short_call(name, a):
+    """One-line, human-readable form of a tool call."""
+    if name == "<bad>":
+        return "(unparseable call)"
+    parts = []
+    for k, v in a.items():
+        if k == "path":
+            v = (v[:22] + "…") if len(v) > 23 else v
+        elif isinstance(v, float):
+            v = f"{v:g}"
+        elif isinstance(v, list):
+            v = "[" + ",".join(f"{x:g}" if isinstance(x, float) else str(x) for x in v) + "]"
+        parts.append(f"{k}={v}" if k not in ("type", "id", "path") else str(v))
+    return f"{name}(" + ", ".join(parts) + ")"
+
+
+def agent_frames(txt_path, width=1280):
+    """Replay a tool-calling transcript. Returns (frame pngs, steps), one frame per step after
+    an empty first frame; each step is {"calls": [...], "report": [...]}."""
+    text = open(txt_path).read()
+    d = os.path.join(CACHE, "ag_" + key(text, width))
+    meta = os.path.join(d, "steps.json")
+    if not os.path.exists(meta):
+        os.makedirs(d, exist_ok=True)
+        sess, states, steps = Session(), [[]], []
+        for part in text.split(PRE_ASSIST)[1:]:
+            turn = part.split("<|im_end|>")[0]
+            calls = parse_calls(turn)
+            if not calls:
+                break
+            n0 = len(sess.log)
+            report = run_turn(sess, turn)
+            res = [r for _, _, r in sess.log[n0:]]
+            warns = [l[len("warning: "):] for l in (report or "").splitlines() if l.startswith("warning: ")]
+            steps.append({"calls": [[short_call(n, a), str(r)] for (n, a), r in zip(calls, res)], "warnings": warns})
+            states.append(sess.shapes())
+            if sess.done:
+                break
+        build_pptx(states, os.path.join(d, "deck.pptx"))
+        render_deck(os.path.join(d, "deck.pptx"), d, width=width)
+        json.dump(steps, open(meta, "w"))
+    frames = sorted(f for f in os.listdir(d) if f.startswith("frame-"))
+    return [os.path.join(d, f) for f in frames], json.load(open(meta))
 
 
 # ------------------------------------------------------------------ drawing
@@ -280,13 +330,62 @@ SCENES = {"title": scene_title, "card": scene_card, "build": scene_build, "compa
 MIN_SECONDS = {"title": 4, "card": 6, "build": 7.5, "compare": 6, "image": 6, "grid": 6}
 
 
+def tool_panel(im, d, steps, cur, box):
+    """Tool calls up to step `cur` (inclusive), newest at the bottom; results coloured."""
+    x, y, w, h = box
+    d.rounded_rectangle((x, y, x + w, y + h), 14, fill=(22, 24, 31))
+    d.text((x + 18, y + 12), "PowerPoint tool calls  →  report", font=F_SMALL, fill=DIM)
+    rows = []
+    for si, st in enumerate(steps[:cur + 1]):
+        rows.append((f"step {si + 1}", DIM if si < cur else FG))
+        for c, r in st["calls"]:
+            col = (170, 176, 190) if si < cur else ACCENT
+            rows.append(("  " + (c if len(c) <= 52 else c[:51] + "…"), col))
+            if r.startswith("error"):
+                rows.append(("    ✗ " + r[7:][:46], (255, 95, 95)))
+            elif c.split("(")[0] in ("group", "place_group", "move_shape", "delete_shape", "finish"):
+                rows.append(("    ✓ " + r.removeprefix("ok ")[:46], (110, 210, 140)))
+        for wn in st["warnings"]:
+            rows.append(("    ⚠ " + wn[:46], (255, 200, 60)))
+    maxl = (h - 64) // 23
+    for j, (t, col) in enumerate(rows[-maxl:]):
+        d.text((x + 18, y + 54 + j * 23), t, font=F_CODE, fill=col)
+
+
+def scene_agent(sc, n):
+    frames, steps = agent_frames(sc["transcript"])
+    t_type = 26
+    per = max(1, (n - t_type - 45)) / max(1, len(steps))
+    imgs = {}
+    for i in range(n):
+        im, d = canvas()
+        draw_prompt(d, sc["prompt"], i / t_type)
+        cur = -1 if i < t_type else min(len(steps) - 1, int((i - t_type) / per))
+        fi = cur + 1
+        if fi not in imgs:
+            imgs[fi] = Image.open(frames[fi])
+        paste_art(im, imgs[fi], (80, 190, 1200, 675))
+        if cur >= 0:
+            tool_panel(im, d, steps, cur, (1320, 190, 540, 800))
+        n_calls = sum(len(s["calls"]) for s in steps[:cur + 1])
+        d.text((80, 900), f"step {max(0, cur + 1)} of {len(steps)}  ·  {n_calls} tool calls",
+               font=F_SMALL, fill=ACCENT if cur == len(steps) - 1 else DIM)
+        if sc.get("label"):
+            d.text((80, 945), sc["label"], font=F_SMALL, fill=DIM)
+        yield im
+
+
+SCENES["agent"] = scene_agent
+MIN_SECONDS["agent"] = 10
+
+
 def main():
     spec = json.load(open(sys.argv[1]))
     out = sys.argv[2]
     base = os.path.dirname(os.path.abspath(sys.argv[1]))
     plan = []
     for sc in spec["scenes"]:
-        for k in ("art", "left", "right", "path"):
+        for k in ("art", "left", "right", "path", "transcript"):
             if k in sc and not os.path.isabs(sc[k]):
                 sc[k] = os.path.join(base, sc[k])
         if "arts" in sc:
