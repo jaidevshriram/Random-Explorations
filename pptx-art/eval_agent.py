@@ -37,12 +37,15 @@ def main():
     ap.add_argument("--temperature", type=float, default=0.7)
     ap.add_argument("--batch-size", type=int, default=16)
     ap.add_argument("--data", default="data")
+    ap.add_argument("--prompts-file", help="evaluate these prompts instead (split 'show')")
     a = ap.parse_args()
     out = os.path.join("eval", a.tag)
     os.makedirs(out, exist_ok=True)
     val = [json.loads(l) for l in open(os.path.join(a.data, "val.jsonl"))][: a.n_val]
     novel = [l.strip() for l in open(os.path.join(HERE, "prompts_novel.txt")) if l.strip()]
     items = [("val", r["prompt"]) for r in val] + [("novel", p) for p in novel]
+    if a.prompts_file:
+        items = [("show", l.strip()) for l in open(a.prompts_file) if l.strip()]
     flat = [(i, k) for i in range(len(items)) for k in range(a.n)]
     cache = os.path.join(out, "episodes.jsonl")
     done = {}
@@ -91,8 +94,10 @@ def main():
         for r in recs:
             f.write(json.dumps(r) + "\n")
     summary = {}
-    for split in ("val", "novel"):
+    for split in ("val", "novel", "show"):
         rs = [r for r in recs if r["split"] == split]
+        if not rs:
+            continue
         first = [r for r in rs if r["k"] == 0]
         by_i = {}
         for r in rs:
