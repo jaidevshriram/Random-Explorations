@@ -239,7 +239,7 @@ def to_vba(sess, prompt=""):
     body = []
     if prompt:
         body.append(f"    ' prompt: {prompt}")
-    step = 0
+    step, open_args = 0, {}
     for name, a, res in sess.log:
         if not str(res).startswith(("ok", "done")):
             continue
@@ -294,6 +294,19 @@ def to_vba(sess, prompt=""):
             flip = "True" if a.get("flip") == "h" else "False"
             L.append(f"PlaceGroup sld.Shapes(Nm({int(a['id'])})), {_f(a['x'])}, {_f(a['y'])}, "
                      f"{_f(a.get('scale', 1))}, {flip}")
+        elif name == "begin_group":
+            open_args = a
+            L.append("' begin_group: the next shapes are drawn around (0,0), then grouped and placed")
+        elif name == "end_group":
+            m = re.search(r"group #(\d+) of #(\d+)-#(\d+)", res)
+            gid, first, last = (int(x) for x in m.groups())
+            flip = "True" if open_args.get("flip") == "h" else "False"
+            if first == last:
+                L.append(f"Set s = sld.Shapes(Nm({first})): s.Name = Nm({gid})")
+            else:
+                ids = ", ".join(f"Nm({i})" for i in range(first, last + 1))
+                L.append(f"Set s = sld.Shapes.Range(Array({ids})).Group: s.Name = Nm({gid})")
+            L.append(f"PlaceGroup s, {_f(open_args['x'])}, {_f(open_args['y'])}, {_f(open_args.get('scale', 1))}, {flip}")
         elif name == "move_shape":
             L.append(f"sld.Shapes(Nm({int(a['id'])})).Left = {_f(a['left'])}")
             L.append(f"sld.Shapes(Nm({int(a['id'])})).Top = {_f(a['top'])}")

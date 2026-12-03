@@ -8,8 +8,9 @@ one step at a time, and reads a short text report after every step:
   add_freeform(path, ...)                 Shapes.BuildFreeform(...).AddNodes(...).ConvertToShape
   add_line(x1, y1, x2, y2, line)          Shapes.AddLine
   add_textbox(left, top, width, height, text, ...)  Shapes.AddTextbox
-  group(first, last)                      Shapes.Range(Array(...)).Group
-  place_group(id, x, y, scale, flip)      scale the group about the slide origin, then move it
+  begin_group(x, y, scale, flip)          shapes drawn until end_group() form one group, drawn
+  end_group()                             around (0,0) and placed with its origin at (x, y):
+                                          Shapes.Range(Array(...)).Group, then scale and move it
   move_shape(id, left, top)               Shape.Left / Shape.Top
   delete_shape(id)                        Shape.Delete
   finish()                                done
@@ -21,7 +22,7 @@ shadow -> Shadow.Blur/OffsetX/OffsetY/ForeColor.
 
 Every call gets an id-numbered result ("ok #12", "error: ..."), and each step
 ends with warnings about problems visible in the slide state (shapes off the
-slide, a shape hiding everything behind it, a group never placed).
+slide, a shape hiding everything behind it, a group left open).
 
 Internally each call is validated by the PPTArt compiler (pptart.dsl), so the
 .pptx written by Session.save() is identical to what the calls describe. The
@@ -56,9 +57,9 @@ add_shape(type, left, top, width, height, [format])  type: oval, rectangle, roun
 add_freeform(path, [format])  path: "M x y L x y C x y x y x y Q x y x y Z"
 add_line(x1, y1, x2, y2, line)
 add_textbox(left, top, width, height, text, [size, color, font, bold, align])
-group(first, last) -> groups shapes #first..#last, returns the group id
-place_group(id, x, y, scale, [flip]) -> a group drawn around the slide origin (0,0) is scaled by scale, mirrored if flip="h", and its origin moved to (x, y)
-move_shape(id, left, top)
+begin_group(x, y, scale, [flip]) -> the shapes you add until end_group() form one group; draw them around (0,0), they are scaled by scale, mirrored if flip="h", and (0,0) lands at (x, y)
+end_group()
+move_shape(id, left, top)  (shapes and groups)
 delete_shape(id)
 finish()
 format: fill ("#rrggbb", "#rrggbb@opacity", "lin(angle,#c1,#c2:pos,...)", "rad(#centre,#edge)", "none"), line ["#c", width], rotation, flip ("h"/"v"), adjust [..], glow [radius, "#c"], soft_edge radius, shadow [blur, distance, "#c"]"""
@@ -237,6 +238,7 @@ class Session:
         self.items = {}           # id -> dict(kind='shape'|'group', ...)
         self.order = []           # z-order of top-level ids
         self.next_id = 1
+        self.open = None          # group being drawn: {"place", "args", "members"}
         self.log = []             # (name, args, result) for executed calls
         self.done = False
 
@@ -265,6 +267,8 @@ class Session:
         for i in self.order:
             if self._alive(i):
                 out += self._world_shapes(i)
+        if self.open is not None:   # an unclosed group is drawn as if it had been closed
+            out += [apply_group(self.items[m]["shape"], self.open["place"], -1) for m in self.open["members"]]
         return out
 
     def n_shapes(self):
@@ -292,8 +296,40 @@ class Session:
             i = self.next_id
             self.next_id += 1
             self.items[i] = {"kind": "shape", "shape": s, "name": name, "args": a}
-            self.order.append(i)
+            if self.open is not None:
+                self.open["members"].append(i)
+            else:
+                self.order.append(i)
             return f"ok #{i}"
+        if name == "begin_group":
+            if self.open is not None:
+                raise DSLError("a group is already open (call end_group first)")
+            extra = set(a) - {"x", "y", "scale", "flip"}
+            if extra:
+                raise DSLError(f"begin_group has unknown argument {sorted(extra)[0]!r}")
+            sc = float(a.get("scale", 1))
+            if not 0 < sc <= 20:
+                raise DSLError("scale must be between 0 and 20")
+            flip = a.get("flip")
+            if flip not in (None, "h"):
+                raise DSLError('flip must be "h"')
+            self.open = {"place": Shape("group", [float(a["x"]), float(a["y"]), sc], {"flip": flip}),
+                         "args": a, "members": []}
+            return "ok group open"
+        if name == "end_group":
+            if self.open is None:
+                raise DSLError("no group is open")
+            if not self.open["members"]:
+                raise DSLError("the group is empty")
+            g, op = self.next_id, self.open
+            self.next_id += 1
+            self.open = None
+            self.items[g] = {"kind": "group", "members": op["members"], "place": op["place"], "place_args": op["args"]}
+            self.order.append(g)
+            x0, y0, x1, y1 = self._bbox(g)
+            m = op["members"]
+            return f"ok group #{g} of #{m[0]}-#{m[-1]} spans ({_num(x0)}, {_num(y0)}) to ({_num(x1)}, {_num(y1)})"
+        # legacy (round 3): group existing shapes by id range, then place the group
         if name == "group":
             first, last = int(a["first"]), int(a["last"])
             if last <= first:
@@ -329,8 +365,17 @@ class Session:
             return f"ok #{g} now spans ({_num(x0)}, {_num(y0)}) to ({_num(x1)}, {_num(y1)})"
         if name == "move_shape":
             i = int(a["id"])
-            if not self._alive(i) or self.items[i]["kind"] != "shape" or i not in self.order:
-                raise DSLError(f"#{i} is not a movable shape")
+            if not self._alive(i) or i not in self.order:
+                raise DSLError(f"#{i} is not a shape or group on the slide")
+            if self.items[i]["kind"] == "group":
+                if self.items[i]["place"] is None:
+                    raise DSLError(f"#{i} is not a movable shape")
+                x0, y0, _, _ = self._bbox(i)
+                dx, dy = float(a["left"]) - x0, float(a["top"]) - y0
+                gx, gy, sc = self.items[i]["place"].geom
+                self.items[i]["place"] = Shape("group", [gx + dx, gy + dy, sc], dict(self.items[i]["place"].attrs))
+                self.items[i]["moved"] = (dx, dy)
+                return f"ok #{i} moved"
             s = self.items[i]["shape"]
             x0, y0, _, _ = shape_bbox(s)
             dx, dy = float(a["left"]) - x0, float(a["top"]) - y0
@@ -359,6 +404,8 @@ class Session:
                 out.append(f"group #{i} has not been placed (call place_group)")
             elif x1 < 0 or y1 < 0 or x0 > W or y0 > H:
                 out.append(f"#{i} is entirely off the slide ({_num(x0)}, {_num(y0)}) to ({_num(x1)}, {_num(y1)})")
+        if self.open is not None:
+            out.append("a group is still open (call end_group)")
         for i in new_ids:
             if i not in top or self.items[i]["kind"] != "shape":
                 continue

@@ -7,8 +7,8 @@ while pgrep -f "eval_agent.py --adapter runs/sft_tools/final --tag tools_r3" >/d
 [ -f eval/tools_r3/summary.json ] || python eval_agent.py --adapter runs/sft_tools/final --tag tools_r3 --n 1 >> eval_tools_r3.log 2>&1 || exit 1
 echo R3_EVAL_DONE >> pipeline4.log
 until [ -f runs/sft_tools4/final/adapter_config.json ]; do
-  python train.py --data data_tools4 --out runs/sft_tools4 --init-adapter runs/sft_tools/final --epochs 1 --lr 1e-4 \
-    --accum 8 --rank 64 --warmup 4 --save-every 5 --eval-every 20 --grad-ckpt >> runs_sft_tools4.log 2>&1 \
+  python train.py --data data_tools4 --out runs/sft_tools4 --init-adapter runs/sft_tools/final --epochs 1 --lr 1.2e-4 \
+    --accum 8 --rank 64 --warmup 6 --save-every 5 --eval-every 30 --grad-ckpt >> runs_sft_tools4.log 2>&1 \
     || { echo "train exited $?, restarting" >> runs_sft_tools4.log; sleep 10; }
 done
 echo R4_TRAIN_DONE >> pipeline4.log

@@ -4,13 +4,14 @@ python build_tool_dataset.py --src data3 --out data_tools --n 1200 --err 0.3
 
 Each artwork becomes a conversation: system (tool list) -> user prompt ->
 assistant steps of <tool_call>s -> tool reports -> ... -> finish().
-One step draws one object (a group: parts in a local frame, then group +
-place_group) or a run of up to --chunk plain shapes.
+One step draws one object (a group: begin_group(x, y, scale), its parts around
+(0,0), end_group()) or a run of up to --chunk plain shapes.
 
 With probability --err a session gets one injected mistake that the next step
 repairs after reading the report: an invalid argument (re-issued correctly),
 a shape pushed off the slide (move_shape), a full-slide shape hiding the art
-(delete_shape), or a group left unplaced (place_group). The mistaken call is
+(delete_shape), a group left open (end_group), several shapes off the slide
+(one move_shape each) or malformed tool-call JSON (re-issued). The mistaken call is
 excluded from the loss, so the model learns to fix errors, not to make them.
 
 Every session is replayed through pptart.tools.Session, so the reports in the
@@ -32,7 +33,8 @@ PRE_ASSIST = "<|im_start|>assistant\n<think>\n\n</think>\n\n"
 
 
 def steps_from_dsl(dsl, chunk, rng):
-    """List of steps; a step is a list of ('draw', name, args) or ('group', n_members, place_args)."""
+    """List of steps; a step is a list of ('draw', name, args), ('begin', place_args), ('end',)
+    or ('single_group', draw, place_args)."""
     steps, cur, grp = [], [], None
     for line in dsl.splitlines():
         s = parse_line(line)
@@ -70,7 +72,7 @@ def steps_from_dsl(dsl, chunk, rng):
 def _group_step(grp):
     if len(grp["draws"]) < 2:      # a one-shape "group": just draw it placed (no group call)
         return grp["draws"] and [("single_group", grp["draws"][0], grp["place"])]
-    return grp["draws"] + [("group", len(grp["draws"]), grp["place"])]
+    return [("begin", grp["place"])] + grp["draws"] + [("end",)]
 
 
 def _n(v, nd=1):
@@ -170,17 +172,14 @@ def realise(prompt, steps, rng, err, kinds_w=None):
                 w.attrs.pop("_grp", None)
                 name2, args2 = dsl_to_call(w, _shape_line(w))
                 do(name2, args2)
-            else:  # group
-                n, pa = c[1], c[2]
-                last = sess.next_id - 1
-                first = last - n + 1
-                r = do("group", {"first": first, "last": last})
-                gid = int(r.split("#")[1].split()[0])
+            elif c[0] == "begin":
+                do("begin_group", c[1])
+            else:  # end of a group
                 if can_inject and kinds[0] == "unplaced" and injected is None and rng.random() < 0.6:
-                    pending_fix.append(("place_group", {"id": gid, **pa}))
+                    pending_fix.append(("end_group", {}))     # forgot to close the group
                     injected = "unplaced"
                 else:
-                    do("place_group", {"id": gid, **pa})
+                    do("end_group", {})
         if can_inject and kinds[0] == "cover" and injected is None and len(sess.order) >= 3 and rng.random() < 0.5:
             col = "#%06x" % rng.randrange(1 << 24)
             r = do("add_shape", {"type": "rectangle", "left": 0, "top": 0, "width": 960, "height": 540, "fill": col},
