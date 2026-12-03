@@ -6,6 +6,7 @@ Writes per sample: <slug>_<k>.pptx (the slide), .png (render), .txt (the full
 tool-calling transcript) and .bas (a VBA macro that replays the calls in PowerPoint).
 """
 import argparse
+import json
 import os
 import re
 import sys
@@ -51,16 +52,38 @@ class Episode:
             self.done, self.stop_reason = True, "context limit"
 
 
+def replay(prompt, text, stop, steps, done=True):
+    """Rebuild an Episode (session state included) from its transcript."""
+    e = Episode(prompt)
+    for part in text.split(PRE_ASSIST)[1:]:
+        if e.done:
+            break
+        e.feed(part.split("<|im_end|>")[0], 10 ** 6, 10 ** 12)
+    e.text, e.stop_reason, e.steps, e.done = text, stop, steps, done
+    return e
+
+
 @torch.no_grad()
 def run_episodes(tok, model, prompts, n=1, temperature=0.7, top_p=0.95, batch_size=8, max_steps=40,
-                 max_new_per_step=900, max_ctx_tokens=5000, seed=0, log=None):
-    """Run n episodes per prompt. Episodes are batched; each round generates one step for every live episode."""
+                 max_new_per_step=900, max_ctx_tokens=5000, seed=0, log=None, state=None):
+    """Run n episodes per prompt. Episodes are batched; each round generates one step for every live episode.
+    state: optional JSON path; the batch is checkpointed there after every round and resumed from it."""
     torch.manual_seed(seed)
     eps = [Episode(p) for p in prompts for _ in range(n)]
     end_id = tok.convert_tokens_to_ids("<|im_end|>")
     for b0 in range(0, len(eps), batch_size):
         batch = eps[b0:b0 + batch_size]
         rnd = 0
+        sid = [b0, [e.prompt for e in batch]]
+        if state and os.path.exists(state):
+            st = json.load(open(state))
+            if st["id"] == sid:
+                batch = [replay(e.prompt, x["text"], x["stop"], x["steps"], x["done"]) for e, x in zip(batch, st["eps"])]
+                eps[b0:b0 + batch_size] = batch
+                rnd = st["round"]
+                torch.manual_seed(seed + 7919 * rnd)
+                if log:
+                    log(f"resumed batch {b0 // batch_size} at round {rnd}")
         while True:
             live = [e for e in batch if not e.done]
             if not live:
@@ -77,6 +100,11 @@ def run_episodes(tok, model, prompts, n=1, temperature=0.7, top_p=0.95, batch_si
                 turn = tok.decode(g, skip_special_tokens=True)
                 turn = re.sub(r"<think>.*?</think>", "", turn, flags=re.S).strip()
                 e.feed(turn, max_steps, max_ctx_tokens * 3)
+            if state:
+                tmp = state + ".tmp"
+                json.dump({"id": sid, "round": rnd, "eps": [{"text": e.text, "stop": e.stop_reason, "steps": e.steps,
+                                                             "done": e.done} for e in batch]}, open(tmp, "w"))
+                os.replace(tmp, state)
             if log:
                 log(f"batch {b0 // batch_size} round {rnd}: {len(live)} live, ctx {L} tok, {time.time() - t0:.0f}s")
     return [eps[i * n:(i + 1) * n] for i in range(len(prompts))]

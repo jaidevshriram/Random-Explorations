@@ -12,20 +12,9 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from agent import PRE_ASSIST, Episode, run_episodes, save_episode  # noqa: E402
+from agent import replay, run_episodes, save_episode  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-
-
-def replay(prompt, text, stop, steps):
-    """Rebuild an Episode (session state included) from its cached transcript."""
-    e = Episode(prompt)
-    for part in text.split(PRE_ASSIST)[1:]:
-        if e.done:
-            break
-        e.feed(part.split("<|im_end|>")[0], 10 ** 6, 10 ** 12)
-    e.text, e.stop_reason, e.steps, e.done = text, stop, steps, True
-    return e
 
 
 def main():
@@ -61,7 +50,7 @@ def main():
             chunk = todo[b:b + a.batch_size]
             res = run_episodes(tok, model, [items[i][1] for i, _ in chunk], n=1, temperature=a.temperature,
                                batch_size=a.batch_size, seed=1000 + b,
-                               log=lambda m: print(m, flush=True))
+                               log=lambda m: print(m, flush=True), state=os.path.join(out, "batch_state.json"))
             with open(cache, "a") as f:
                 for (i, k), (e,) in zip(chunk, res):
                     r = {"i": i, "k": k, "text": e.text, "stop": e.stop_reason, "steps": e.steps}
