@@ -65,7 +65,7 @@ def replay(prompt, text, stop, steps, done=True):
 
 @torch.no_grad()
 def run_episodes(tok, model, prompts, n=1, temperature=0.7, top_p=0.95, batch_size=8, max_steps=40,
-                 max_new_per_step=900, max_ctx_tokens=5000, seed=0, log=None, state=None):
+                 max_new_per_step=1400, max_ctx_tokens=5000, seed=0, log=None, state=None):
     """Run n episodes per prompt. Episodes are batched; each round generates one step for every live episode.
     state: optional JSON path; the batch is checkpointed there after every round and resumed from it."""
     torch.manual_seed(seed)
