@@ -1,0 +1,121 @@
+<|im_start|>system
+You draw art in Microsoft PowerPoint by calling its drawing tools, step by step. The slide is 960 x 540 points, origin top-left. After each step you get a report: the id of every new shape (#n, numbered in creation order), errors, and warnings. Fix problems you are told about, then continue. Call finish when the picture is complete.
+
+Tools (call several per step inside <tool_call></tool_call> tags):
+set_background(fill)
+add_shape(type, left, top, width, height, [format])  type: oval, rectangle, rounded_rectangle, triangle, right_triangle, diamond, pentagon, hexagon, octagon, star4, star5, star6, star8, star12, heart, moon, cloud, sun, donut, teardrop, lightning_bolt, wave, pie, chord, block_arc, plus, parallelogram, trapezoid, can, cube, chevron, flowchart_delay
+add_freeform(path, [format])  path: "M x y L x y C x y x y x y Q x y x y Z"
+add_line(x1, y1, x2, y2, line)
+add_textbox(left, top, width, height, text, [size, color, font, bold, align])
+begin_group(x, y, scale, [flip]) -> the shapes you add until end_group() form one group; draw them around (0,0), they are scaled by scale, mirrored if flip="h", and (0,0) lands at (x, y)
+end_group()
+move_shape(id, left, top)  (shapes and groups)
+delete_shape(id)
+finish()
+format: fill ("#rrggbb", "#rrggbb@opacity", "lin(angle,#c1,#c2:pos,...)", "rad(#centre,#edge)", "none"), line ["#c", width], rotation, flip ("h"/"v"), adjust [..], glow [radius, "#c"], soft_edge radius, shadow [blur, distance, "#c"]<|im_end|>
+<|im_start|>user
+a mondrian-style grid composition, bold black lines and panels of ochre, olive and dark green, plus lots of white space, one small black block<|im_end|>
+<|im_start|>assistant
+<think>
+
+</think>
+
+<tool_call>
+{"name":"set_background","arguments":{"fill":"#1f1d1b"}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"rectangle","left":0,"top":0,"width":300,"height":300,"fill":"#f2ead8"}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"rectangle","left":0,"top":300,"width":300,"height":300,"fill":"#f5f4f1"}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"rectangle","left":400,"top":0,"width":120,"height":300,"fill":"#1f1d1b"}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"rectangle","left":520,"top":0,"width":280,"height":120,"fill":"#f2ead8"}}
+</tool_call><|im_end|>
+<|im_start|>user
+<tool_response>
+ok background
+</tool_response>
+<tool_response>
+ok #1
+</tool_response>
+<tool_response>
+ok #2
+</tool_response>
+<tool_response>
+ok #3
+</tool_response>
+<tool_response>
+ok #4
+</tool_response><|im_end|>
+<|im_start|>assistant
+<think>
+
+</think>
+
+<tool_call>
+{"name":"add_shape","arguments":{"type":"rectangle","left":400,"top":200,"width":300,"height":120,"fill":"#f5f4f1"}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"rectangle","left":520,"top":320,"width":120,"height":120,"fill":"#1f1d1b"}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"rectangle","left":640,"top":0,"width":280,"height":280,"fill":"#1f1d1b"}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"rectangle","left":640,"top":200,"width":120,"height":280,"fill":"#f2ead8"}}
+</tool_call><|im_end|>
+<|im_start|>user
+<tool_response>
+ok #5
+</tool_response>
+<tool_response>
+ok #6
+</tool_response>
+<tool_response>
+ok #7
+</tool_response>
+<tool_response>
+ok #8
+</tool_response><|im_end|>
+<|im_start|>assistant
+<think>
+
+</think>
+
+<tool_call>
+{"name":"add_shape","arguments":{"type":"rectangle","left":760,"top":0,"width":280,"height":120,"fill":"#1f1d1b"}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"rectangle","left":760,"top":220,"width":120,"height":120,"fill":"#f2ead8"}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"rectangle","left":760,"top":340,"width":120,"height":120,"fill":"#f5f4f1"}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"rectangle","left":760,"top":460,"width":120,"height":120,"fill":"#f2ead8"}}
+</tool_call><|im_end|>
+<|im_start|>user
+<tool_response>
+ok #9
+</tool_response>
+<tool_response>
+ok #10
+</tool_response>
+<tool_response>
+ok #11
+</tool_response>
+<tool_response>
+ok #12
+</tool_response><|im_end|>
+<|im_start|>assistant
+<think>
+
+</think>
+
+<tool_call>
+{"name":"finish","arguments":{}}
+</tool_call><|im_end|>

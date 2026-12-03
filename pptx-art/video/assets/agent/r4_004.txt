@@ -1,0 +1,285 @@
+<|im_start|>system
+You draw art in Microsoft PowerPoint by calling its drawing tools, step by step. The slide is 960 x 540 points, origin top-left. After each step you get a report: the id of every new shape (#n, numbered in creation order), errors, and warnings. Fix problems you are told about, then continue. Call finish when the picture is complete.
+
+Tools (call several per step inside <tool_call></tool_call> tags):
+set_background(fill)
+add_shape(type, left, top, width, height, [format])  type: oval, rectangle, rounded_rectangle, triangle, right_triangle, diamond, pentagon, hexagon, octagon, star4, star5, star6, star8, star12, heart, moon, cloud, sun, donut, teardrop, lightning_bolt, wave, pie, chord, block_arc, plus, parallelogram, trapezoid, can, cube, chevron, flowchart_delay
+add_freeform(path, [format])  path: "M x y L x y C x y x y x y Q x y x y Z"
+add_line(x1, y1, x2, y2, line)
+add_textbox(left, top, width, height, text, [size, color, font, bold, align])
+begin_group(x, y, scale, [flip]) -> the shapes you add until end_group() form one group; draw them around (0,0), they are scaled by scale, mirrored if flip="h", and (0,0) lands at (x, y)
+end_group()
+move_shape(id, left, top)  (shapes and groups)
+delete_shape(id)
+finish()
+format: fill ("#rrggbb", "#rrggbb@opacity", "lin(angle,#c1,#c2:pos,...)", "rad(#centre,#edge)", "none"), line ["#c", width], rotation, flip ("h"/"v"), adjust [..], glow [radius, "#c"], soft_edge radius, shadow [blur, distance, "#c"]<|im_end|>
+<|im_start|>user
+make a frog on a lily pad<|im_end|>
+<|im_start|>assistant
+<think>
+
+</think>
+
+<tool_call>
+{"name":"set_background","arguments":{"fill":"lin(90,#74c6f2,#dff4ff)"}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"oval","left":770,"top":60,"width":80,"height":80,"fill":"#fff3b5","glow":[20,"#fff3b5@55"]}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"cloud","left":428,"top":115,"width":136,"height":66,"fill":"#ffffff@76"}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"oval","left":579,"top":124,"width":268,"height":20,"fill":"#ffffff@40","soft_edge":15}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"oval","left":741,"top":135,"width":266,"height":20,"fill":"#ffffff@40","soft_edge":15}}
+</tool_call><|im_end|>
+<|im_start|>user
+<tool_response>
+ok background
+</tool_response>
+<tool_response>
+ok #1
+</tool_response>
+<tool_response>
+ok #2
+</tool_response>
+<tool_response>
+ok #3
+</tool_response>
+<tool_response>
+ok #4
+</tool_response><|im_end|>
+<|im_start|>assistant
+<think>
+
+</think>
+
+<tool_call>
+{"name":"add_shape","arguments":{"type":"oval","left":-329,"top":351,"width":1030,"height":242,"fill":"#8fd16a"}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"oval","left":461,"top":338,"width":1004,"height":266,"fill":"#8fd16a"}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"oval","left":-575,"top":400,"width":2300,"height":840,"fill":"lin(90,#a3c265,#8fd16a:40)"}}
+</tool_call>
+<tool_call>
+{"name":"add_freeform","arguments":{"path":"M430 509 L431 509 M688 519 L689 519 M182 490 L183 490 M101 504 L102 504","fill":"none","line":["#e3bc40",7]}}
+</tool_call><|im_end|>
+<|im_start|>user
+<tool_response>
+ok #5
+</tool_response>
+<tool_response>
+ok #6
+</tool_response>
+<tool_response>
+ok #7
+</tool_response>
+<tool_response>
+ok #8
+</tool_response><|im_end|>
+<|im_start|>assistant
+<think>
+
+</think>
+
+<tool_call>
+{"name":"add_freeform","arguments":{"path":"M464 512 L465 512 M192 507 L193 507 M495 507 L496 507 M146 509 L147 509","fill":"none","line":["#e3bc40",7]}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"oval","left":380,"top":471,"width":140,"height":28,"fill":"#1a1a2e@22"}}
+</tool_call>
+<tool_call>
+{"name":"begin_group","arguments":{"x":433,"y":487,"scale":1.17}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"oval","left":-67,"top":-108,"width":54,"height":38,"fill":"#5aa845","rotation":22}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"oval","left":33,"top":-108,"width":54,"height":38,"fill":"#5aa845","rotation":338}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"oval","left":-52,"top":-160,"width":104,"height":120,"fill":"#7cc95a"}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"oval","left":-38,"top":-120,"width":76,"height":116,"fill":"#d9f5b8"}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"oval","left":-37,"top":-133,"width":44,"height":40,"fill":"#35303c"}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"oval","left":-7,"top":-133,"width":44,"height":40,"fill":"#35303c"}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"oval","left":-43,"top":-130,"width":14,"height":16,"fill":"#ffffff"}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"oval","left":-31,"top":-124,"width":14,"height":14,"fill":"#4a4a55"}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"oval","left":11,"top":-130,"width":14,"height":16,"fill":"#ffffff"}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"oval","left":16,"top":-124,"width":14,"height":14,"fill":"#4a4a55"}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"oval","left":-25,"top":-128,"width":10,"height":16,"fill":"#2b2b3a"}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"oval","left":16,"top":-128,"width":10,"height":16,"fill":"#2b2b3a"}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"oval","left":-38,"top":-128,"width":14,"height":8,"fill":"#4a4a55"}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"oval","left":-4,"top":-128,"width":14,"height":8,"fill":"#4a4a55"}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"oval","left":-20,"top":-125,"width":12,"height":10,"fill":"#f39c3d"}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"oval","left":10,"top":-125,"width":12,"height":10,"fill":"#f39c3d"}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"oval","left":-15,"top":-125,"width":10,"height":10,"fill":"#d9f5b8"}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"triangle","left":-105,"top":-50,"width":28,"height":32,"fill":"#f77f00","rotation":342}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"triangle","left":-91,"top":-48,"width":15,"height":18,"fill":"#ffb703","rotation":342}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"triangle","left":50,"top":-50,"width":28,"height":32,"fill":"#f77f00","rotation":18}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"triangle","left":57,"top":-48,"width":15,"height":18,"fill":"#ffb703","rotation":18}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"oval","left":-72,"top":-24,"width":48,"height":28,"fill":"#f77f00"}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"oval","left":-58,"top":-18,"width":24,"height":16,"fill":"#c4523b"}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"oval","left":-60,"top":-21,"width":8,"height":8,"fill":"#fff2bf"}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"oval","left":34,"top":-18,"width":24,"height":16,"fill":"#c4523b"}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"oval","left":32,"top":-21,"width":8,"height":8,"fill":"#fff2bf"}}
+</tool_call>
+<tool_call><|im_end|>
+<|im_start|>user
+<tool_response>
+ok #9
+</tool_response>
+<tool_response>
+ok #10
+</tool_response>
+<tool_response>
+ok group open
+</tool_response>
+<tool_response>
+ok #11
+</tool_response>
+<tool_response>
+ok #12
+</tool_response>
+<tool_response>
+ok #13
+</tool_response>
+<tool_response>
+ok #14
+</tool_response>
+<tool_response>
+ok #15
+</tool_response>
+<tool_response>
+ok #16
+</tool_response>
+<tool_response>
+ok #17
+</tool_response>
+<tool_response>
+ok #18
+</tool_response>
+<tool_response>
+ok #19
+</tool_response>
+<tool_response>
+ok #20
+</tool_response>
+<tool_response>
+ok #21
+</tool_response>
+<tool_response>
+ok #22
+</tool_response>
+<tool_response>
+ok #23
+</tool_response>
+<tool_response>
+ok #24
+</tool_response>
+<tool_response>
+ok #25
+</tool_response>
+<tool_response>
+ok #26
+</tool_response>
+<tool_response>
+ok #27
+</tool_response>
+<tool_response>
+ok #28
+</tool_response>
+<tool_response>
+ok #29
+</tool_response>
+<tool_response>
+ok #30
+</tool_response>
+<tool_response>
+ok #31
+</tool_response>
+<tool_response>
+ok #32
+</tool_response>
+<tool_response>
+ok #33
+</tool_response>
+<tool_response>
+ok #34
+</tool_response>
+<tool_response>
+ok #35
+</tool_response>
+<tool_response>
+ok #36
+warning: a group is still open (call end_group)
+</tool_response><|im_end|>
+<|im_start|>assistant
+<think>
+
+</think>
+
+<tool_call>
+{"name":"end_group","arguments":{}}
+</tool_call><|im_end|>
+<|im_start|>user
+<tool_response>
+ok group #37 of #11-#36 spans (310.1, 299.8) to (534.8, 491.7)
+</tool_response><|im_end|>
+<|im_start|>assistant
+<think>
+
+</think>
+
+<tool_call>
+{"name":"finish","arguments":{}}
+</tool_call><|im_end|>

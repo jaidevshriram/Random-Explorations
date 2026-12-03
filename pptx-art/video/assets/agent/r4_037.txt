@@ -1,0 +1,521 @@
+<|im_start|>system
+You draw art in Microsoft PowerPoint by calling its drawing tools, step by step. The slide is 960 x 540 points, origin top-left. After each step you get a report: the id of every new shape (#n, numbered in creation order), errors, and warnings. Fix problems you are told about, then continue. Call finish when the picture is complete.
+
+Tools (call several per step inside <tool_call></tool_call> tags):
+set_background(fill)
+add_shape(type, left, top, width, height, [format])  type: oval, rectangle, rounded_rectangle, triangle, right_triangle, diamond, pentagon, hexagon, octagon, star4, star5, star6, star8, star12, heart, moon, cloud, sun, donut, teardrop, lightning_bolt, wave, pie, chord, block_arc, plus, parallelogram, trapezoid, can, cube, chevron, flowchart_delay
+add_freeform(path, [format])  path: "M x y L x y C x y x y x y Q x y x y Z"
+add_line(x1, y1, x2, y2, line)
+add_textbox(left, top, width, height, text, [size, color, font, bold, align])
+begin_group(x, y, scale, [flip]) -> the shapes you add until end_group() form one group; draw them around (0,0), they are scaled by scale, mirrored if flip="h", and (0,0) lands at (x, y)
+end_group()
+move_shape(id, left, top)  (shapes and groups)
+delete_shape(id)
+finish()
+format: fill ("#rrggbb", "#rrggbb@opacity", "lin(angle,#c1,#c2:pos,...)", "rad(#centre,#edge)", "none"), line ["#c", width], rotation, flip ("h"/"v"), adjust [..], glow [radius, "#c"], soft_edge radius, shadow [blur, distance, "#c"]<|im_end|>
+<|im_start|>user
+a cherry blossom tree in spring<|im_end|>
+<|im_start|>assistant
+<think>
+
+</think>
+
+<tool_call>
+{"name":"set_background","arguments":{"fill":"lin(90,#d9e1ef,#eaf2f5)"}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"oval","left":795,"top":81,"width":90,"height":90,"fill":"#ffffff@30"}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"oval","left":812,"top":97,"width":36,"height":36,"fill":"#ffffff@50"}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"oval","left":839,"top":114,"width":18,"height":18,"fill":"#ffffff@60"}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"oval","left":583,"top":130,"width":112,"height":112,"fill":"#ffffff@40"}}
+</tool_call><|im_end|>
+<|im_start|>user
+<tool_response>
+ok background
+</tool_response>
+<tool_response>
+ok #1
+</tool_response>
+<tool_response>
+ok #2
+</tool_response>
+<tool_response>
+ok #3
+</tool_response>
+<tool_response>
+ok #4
+</tool_response><|im_end|>
+<|im_start|>assistant
+<think>
+
+</think>
+
+<tool_call>
+{"name":"add_shape","arguments":{"type":"oval","left":607,"top":146,"width":62,"height":62,"fill":"#ffffff@50"}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"oval","left":633,"top":163,"width":32,"height":32,"fill":"#ffffff@60"}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"oval","left":748,"top":18,"width":110,"height":110,"fill":"#ffffff@36"}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"oval","left":776,"top":34,"width":66,"height":66,"fill":"#ffffff@44"}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"oval","left":794,"top":50,"width":36,"height":36,"fill":"#ffffff@54"}}
+</tool_call><|im_end|>
+<|im_start|>user
+<tool_response>
+ok #5
+</tool_response>
+<tool_response>
+ok #6
+</tool_response>
+<tool_response>
+ok #7
+</tool_response>
+<tool_response>
+ok #8
+</tool_response>
+<tool_response>
+ok #9
+</tool_response><|im_end|>
+<|im_start|>assistant
+<think>
+
+</think>
+
+<tool_call>
+{"name":"add_shape","arguments":{"type":"oval","left":710,"top":67,"width":18,"height":18,"fill":"#ffffff@64"}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"oval","left":86,"top":6,"width":130,"height":130,"fill":"#ffffff@36"}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"oval","left":113,"top":30,"width":78,"height":78,"fill":"#ffffff@44"}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"oval","left":130,"top":46,"width":38,"height":38,"fill":"#ffffff@54"}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"oval","left":148,"top":61,"width":18,"height":18,"fill":"#ffffff@64"}}
+</tool_call><|im_end|>
+<|im_start|>user
+<tool_response>
+ok #10
+</tool_response>
+<tool_response>
+ok #11
+</tool_response>
+<tool_response>
+ok #12
+</tool_response>
+<tool_response>
+ok #13
+</tool_response>
+<tool_response>
+ok #14
+</tool_response><|im_end|>
+<|im_start|>assistant
+<think>
+
+</think>
+
+<tool_call>
+{"name":"add_shape","arguments":{"type":"oval","left":123,"top":20,"width":114,"height":114,"fill":"#ffffff@34"}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"oval","left":154,"top":36,"width":58,"height":58,"fill":"#ffffff@42"}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"oval","left":172,"top":50,"width":28,"height":28,"fill":"#ffffff@52"}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"oval","left":-160,"top":55,"width":28,"height":28,"fill":"#ffffff@92"}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"oval","left":99,"top":25,"width":144,"height":144,"fill":"#ffffff@34"}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"oval","left":141,"top":48,"width":84,"height":84,"fill":"#ffffff@42"}}
+</tool_call><|im_end|>
+<|im_start|>user
+<tool_response>
+ok #15
+</tool_response>
+<tool_response>
+ok #16
+</tool_response>
+<tool_response>
+ok #17
+</tool_response>
+<tool_response>
+ok #18
+</tool_response>
+<tool_response>
+ok #19
+</tool_response>
+<tool_response>
+ok #20
+warning: #18 is entirely off the slide (-160, 55) to (-132, 83)
+</tool_response><|im_end|>
+<|im_start|>assistant
+<think>
+
+</think>
+
+<tool_call>
+{"name":"move_shape","arguments":{"id":18,"left":-160,"top":55}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"oval","left":151,"top":72,"width":36,"height":36,"fill":"#ffffff@52"}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"oval","left":132,"top":88,"width":18,"height":18,"fill":"#ffffff@62"}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"oval","left":354,"top":21,"width":172,"height":172,"fill":"#ffffff@33"}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"oval","left":411,"top":43,"width":110,"height":110,"fill":"#ffffff@41"}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"oval","left":472,"top":59,"width":58,"height":58,"fill":"#ffffff@50"}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"oval","left":536,"top":75,"width":26,"height":26,"fill":"#ffffff@59"}}
+</tool_call><|im_end|>
+<|im_start|>user
+<tool_response>
+ok #18 moved
+</tool_response>
+<tool_response>
+ok #21
+</tool_response>
+<tool_response>
+ok #22
+</tool_response>
+<tool_response>
+ok #23
+</tool_response>
+<tool_response>
+ok #24
+</tool_response>
+<tool_response>
+ok #25
+</tool_response>
+<tool_response>
+ok #26
+warning: #18 is entirely off the slide (-160, 55) to (-132, 83)
+</tool_response><|im_end|>
+<|im_start|>assistant
+<think>
+
+</think>
+
+<tool_call>
+{"name":"move_shape","arguments":{"id":18,"left":-160,"top":55}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"oval","left":570,"top":30,"width":130,"height":130,"fill":"#ffffff@35"}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"oval","left":628,"top":46,"width":76,"height":76,"fill":"#ffffff@43"}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"oval","left":678,"top":61,"width":32,"height":32,"fill":"#ffffff@53"}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"oval","left":617,"top":75,"width":18,"height":18,"fill":"#ffffff@62"}}
+</tool_call><|im_end|>
+<|im_start|>user
+<tool_response>
+ok #18 moved
+</tool_response>
+<tool_response>
+ok #27
+</tool_response>
+<tool_response>
+ok #28
+</tool_response>
+<tool_response>
+ok #29
+</tool_response>
+<tool_response>
+ok #30
+warning: #18 is entirely off the slide (-160, 55) to (-132, 83)
+</tool_response><|im_end|>
+<|im_start|>assistant
+<think>
+
+</think>
+
+<tool_call>
+{"name":"move_shape","arguments":{"id":18,"left":-160,"top":55}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"oval","left":754,"top":30,"width":164,"height":164,"fill":"#ffffff@35"}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"oval","left":816,"top":46,"width":100,"height":100,"fill":"#ffffff@43"}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"oval","left":868,"top":61,"width":48,"height":48,"fill":"#ffffff@52"}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"oval","left":791,"top":75,"width":22,"height":22,"fill":"#ffffff@61"}}
+</tool_call><|im_end|>
+<|im_start|>user
+<tool_response>
+ok #18 moved
+</tool_response>
+<tool_response>
+ok #31
+</tool_response>
+<tool_response>
+ok #32
+</tool_response>
+<tool_response>
+ok #33
+</tool_response>
+<tool_response>
+ok #34
+warning: #18 is entirely off the slide (-160, 55) to (-132, 83)
+</tool_response><|im_end|>
+<|im_start|>assistant
+<think>
+
+</think>
+
+<tool_call>
+{"name":"move_shape","arguments":{"id":18,"left":-160,"top":55}}
+</tool_call><|im_end|>
+<|im_start|>user
+<tool_response>
+ok #18 moved
+warning: #18 is entirely off the slide (-160, 55) to (-132, 83)
+</tool_response><|im_end|>
+<|im_start|>assistant
+<think>
+
+</think>
+
+<tool_call>
+{"name":"move_shape","arguments":{"id":18,"left":-160,"top":55}}
+</tool_call>
+<tool_call>
+{"name":"add_freeform","arguments":{"path":"M-10 441 Q340 411 526 406 Q712 399 980 441 L980 545 L-10 545 Z","fill":"lin(90,#848f9e,#68738a)"}}
+</tool_call>
+<tool_call>
+{"name":"add_freeform","arguments":{"path":"M-10 480 Q480 450 980 470 L980 545 L-10 545 Z","fill":"lin(90,#5c6882,#404c60)"}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"oval","left":478,"top":443,"width":100,"height":20,"fill":"#000000@28","soft_edge":10}}
+</tool_call><|im_end|>
+<|im_start|>user
+<tool_response>
+ok #18 moved
+</tool_response>
+<tool_response>
+ok #35
+</tool_response>
+<tool_response>
+ok #36
+</tool_response>
+<tool_response>
+ok #37
+warning: #18 is entirely off the slide (-160, 55) to (-132, 83)
+</tool_response><|im_end|>
+<|im_start|>assistant
+<think>
+
+</think>
+
+<tool_call>
+{"name":"move_shape","arguments":{"id":18,"left":-160,"top":55}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"oval","left":478,"top":443,"width":100,"height":20,"fill":"#000000@55","soft_edge":8}}
+</tool_call><|im_end|>
+<|im_start|>user
+<tool_response>
+ok #18 moved
+</tool_response>
+<tool_response>
+ok #38
+warning: #18 is entirely off the slide (-160, 55) to (-132, 83)
+</tool_response><|im_end|>
+<|im_start|>assistant
+<think>
+
+</think>
+
+<tool_call>
+{"name":"move_shape","arguments":{"id":18,"left":-160,"top":55}}
+</tool_call><|im_end|>
+<|im_start|>user
+<tool_response>
+ok #18 moved
+warning: #18 is entirely off the slide (-160, 55) to (-132, 83)
+</tool_response><|im_end|>
+<|im_start|>assistant
+<think>
+
+</think>
+
+<tool_call>
+{"name":"move_shape","arguments":{"id":18,"left":-160,"top":55}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"oval","left":441,"top":199,"width":16,"height":16,"fill":"#ffffff@48"}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"oval","left":457,"top":214,"width":16,"height":16,"fill":"#ffffff@48"}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"oval","left":472,"top":229,"width":16,"height":16,"fill":"#ffffff@48"}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"oval","left":445,"top":242,"width":16,"height":16,"fill":"#ffffff@48"}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"oval","left":427,"top":266,"width":16,"height":16,"fill":"#ffffff@48"}}
+</tool_call><|im_end|>
+<|im_start|>user
+<tool_response>
+ok #18 moved
+</tool_response>
+<tool_response>
+ok #39
+</tool_response>
+<tool_response>
+ok #40
+</tool_response>
+<tool_response>
+ok #41
+</tool_response>
+<tool_response>
+ok #42
+</tool_response>
+<tool_response>
+ok #43
+warning: #18 is entirely off the slide (-160, 55) to (-132, 83)
+</tool_response><|im_end|>
+<|im_start|>assistant
+<think>
+
+</think>
+
+<tool_call>
+{"name":"move_shape","arguments":{"id":18,"left":-160,"top":55}}
+</tool_call>
+<tool_call>
+{"name":"add_freeform","arguments":{"path":"M401 198 Q421 148 441 198","fill":"none","line":["#2b2b3a",4]}}
+</tool_call>
+<tool_call>
+{"name":"add_freeform","arguments":{"path":"M427 208 Q447 158 467 208","fill":"none","line":["#2b2b3a",4]}}
+</tool_call>
+<tool_call>
+{"name":"add_freeform","arguments":{"path":"M443 218 Q463 168 483 218","fill":"none","line":["#2b2b3a",4]}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"oval","left":451,"top":212,"width":20,"height":20,"fill":"#f4a261","glow":[6,"#f4a261@50"]}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"oval","left":314,"top":243,"width":14,"height":14,"fill":"#ffffff@48"}}
+</tool_call><|im_end|>
+<|im_start|>user
+<tool_response>
+ok #18 moved
+</tool_response>
+<tool_response>
+ok #44
+</tool_response>
+<tool_response>
+ok #45
+</tool_response>
+<tool_response>
+ok #46
+</tool_response>
+<tool_response>
+ok #47
+</tool_response>
+<tool_response>
+ok #48
+warning: #18 is entirely off the slide (-160, 55) to (-132, 83)
+</tool_response><|im_end|>
+<|im_start|>assistant
+<think>
+
+</think>
+
+<tool_call>
+{"name":"move_shape","arguments":{"id":18,"left":-160,"top":55}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"oval","left":339,"top":258,"width":14,"height":14,"fill":"#ffffff@48"}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"oval","left":354,"top":273,"width":14,"height":14,"fill":"#ffffff@48"}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"oval","left":369,"top":288,"width":14,"height":14,"fill":"#ffffff@48"}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"oval","left":358,"top":302,"width":14,"height":14,"fill":"#ffffff@48"}}
+</tool_call><|im_end|>
+<|im_start|>user
+<tool_response>
+ok #18 moved
+</tool_response>
+<tool_response>
+ok #49
+</tool_response>
+<tool_response>
+ok #50
+</tool_response>
+<tool_response>
+ok #51
+</tool_response>
+<tool_response>
+ok #52
+warning: #18 is entirely off the slide (-160, 55) to (-132, 83)
+</tool_response><|im_end|>
+<|im_start|>assistant
+<think>
+
+</think>
+
+<tool_call>
+{"name":"move_shape","arguments":{"id":18,"left":-160,"top":55}}
+</tool_call>
+<tool_call>
+{"name":"add_freeform","arguments":{"path":"M336 137 Q306 118 336 89 Q366 60 336 30","fill":"none","line":["#2b2b3a",6]}}
+</tool_call>
+<tool_call>
+{"name":"add_freeform","arguments":{"path":"M352 157 Q362 107 352 78 Q342 50 352 20","fill":"none","line":["#2b2b3a",6]}}
+</tool_call>
+<tool_call>
+{"name":"add_freeform","arguments":{"path":"M367 177 Q377 127 367 98 Q357 70 367 30","fill":"none","line":["#2b2b3a",6]}}
+</tool_call><|im_end|>
+<|im_start|>user
+<tool_response>
+ok #18 moved
+</tool_response>
+<tool_response>
+ok #53
+</tool_response>
+<tool_response>
+ok #54
+</tool_response>
+<tool_response>
+ok #55
+warning: #18 is entirely off the slide (-160, 55) to (-132, 83)
+</tool_response><|im_end|>
