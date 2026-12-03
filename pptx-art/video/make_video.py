@@ -87,6 +87,15 @@ def build_frames(art_path, width=1280, max_frames=60):
 
 
 def still(art_path, width=1280):
+    """A rendered PNG of a .art DSL file, a .pptx deck, or a .png (returned as is)."""
+    if art_path.endswith(".png"):
+        return art_path
+    if art_path.endswith(".pptx"):
+        d = os.path.join(CACHE, "px_" + key(open(art_path, "rb").read(), width))
+        png = os.path.join(d, os.path.splitext(os.path.basename(art_path))[0] + ".png")
+        if not os.path.exists(png):
+            render_pngs([art_path], d, width=width)
+        return png
     dsl = open(art_path).read()
     d = os.path.join(CACHE, "st_" + key(dsl, width))
     png = os.path.join(d, "art.png")
@@ -343,7 +352,7 @@ def tool_panel(im, d, steps, cur, box):
             rows.append(("  " + (c if len(c) <= 52 else c[:51] + "…"), col))
             if r.startswith("error"):
                 rows.append(("    ✗ " + r[7:][:46], (255, 95, 95)))
-            elif c.split("(")[0] in ("group", "place_group", "move_shape", "delete_shape", "finish"):
+            elif c.split("(")[0] in ("group", "place_group", "end_group", "move_shape", "delete_shape", "finish"):
                 rows.append(("    ✓ " + r.removeprefix("ok ")[:46], (110, 210, 140)))
         for wn in st["warnings"]:
             rows.append(("    ⚠ " + wn[:46], (255, 200, 60)))

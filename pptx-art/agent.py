@@ -122,7 +122,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("prompts", nargs="*")
     ap.add_argument("--file")
-    ap.add_argument("--adapter", default="runs/sft_tools/final")
+    ap.add_argument("--adapter", default="runs/sft_tools4/final")
     ap.add_argument("--out", default="out/agent")
     ap.add_argument("--n", type=int, default=1)
     ap.add_argument("--temperature", type=float, default=0.7)
