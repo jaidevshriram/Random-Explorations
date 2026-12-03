@@ -21,6 +21,7 @@ import argparse
 import json
 import os
 import random
+import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -77,14 +78,19 @@ def _n(v, nd=1):
     return int(v) if v == int(v) else v
 
 
-def realise(prompt, steps, rng, err):
+KINDS = ["bad_arg", "off_slide", "cover", "unplaced"]
+
+
+def realise(prompt, steps, rng, err, kinds_w=None):
     """Execute steps through a Session, injecting at most one mistake. Returns segments."""
     sess = Session()
     segs = [[f"<|im_start|>system\n{SYSTEM}<|im_end|>\n<|im_start|>user\n{prompt}<|im_end|>\n", False]]
     kinds = []
     if rng.random() < err:
-        kinds = [rng.choice(["bad_arg", "off_slide", "cover", "unplaced"])]
+        ks, ws = zip(*(kinds_w or {k: 1 for k in KINDS}).items())
+        kinds = rng.choices(ks, ws)
     pending_fix = []          # calls to issue at the start of the next step
+    n_fix = None
     injected = None
     total_steps = len(steps)
     for si, step in enumerate(steps):
@@ -96,22 +102,46 @@ def realise(prompt, steps, rng, err):
             results.append(sess.call(name, args))
             return results[-1]
 
+        def do_bad_json(name, args):
+            parts.append((break_json(fmt_call(name, args), rng), False))
+            results.append("error: could not parse the tool call JSON")
+
         for name, args in pending_fix:
             do(name, args)
         pending_fix = []
         draw_calls = [c for c in step if c[0] == "draw"]
         can_inject = kinds and injected is None and si >= 1
         # choose an injection site in this step
-        inj_idx = None
-        if can_inject and kinds[0] in ("bad_arg", "off_slide") and draw_calls and step[-1][0] == "draw" \
+        inj_idx, multi = None, set()
+        if can_inject and kinds[0] in ("bad_arg", "off_slide", "bad_json") and draw_calls and step[-1][0] == "draw" \
                 and rng.random() < 0.5:
             cands = [i for i, c in enumerate(step) if c[0] == "draw" and c[1] == "add_shape"]
+            if kinds[0] == "bad_json":
+                cands = [i for i, c in enumerate(step) if c[0] == "draw"]
             if cands:
                 inj_idx = rng.choice(cands)
+        if can_inject and kinds[0] == "off_slide_multi" and step[-1][0] == "draw" and rng.random() < 0.5:
+            cands = [i for i, c in enumerate(step) if c[0] == "draw" and c[1] == "add_shape"]
+            if len(cands) >= 2:
+                k = rng.randint(2, min(5, len(cands)))
+                start = rng.randrange(len(cands) - k + 1)
+                multi = set(cands[start:start + k])     # a run of shapes that drifted off together
+                drift = (0, rng.choice([560, 600, 700])) if rng.random() < 0.6 else (rng.choice([970, 1000, 1100]), 0)
         for i, c in enumerate(step):
             if c[0] == "draw":
                 name, args = c[1], c[2]
-                if i == inj_idx and kinds[0] == "bad_arg":
+                if i in multi:
+                    moved = dict(args, left=_n(args["left"] + drift[0]), top=_n(args["top"] + drift[1]))
+                    r = do(name, moved, trainable=False)
+                    sid = int(r.split("#")[1])
+                    x0, y0, _, _ = sess._bbox(sid)
+                    pending_fix.append(("move_shape", {"id": sid, "left": _n(x0 - drift[0]), "top": _n(y0 - drift[1])}))
+                    injected = "off_slide_multi"
+                elif i == inj_idx and kinds[0] == "bad_json":
+                    do_bad_json(name, args)
+                    pending_fix.append((name, args))
+                    injected = "bad_json"
+                elif i == inj_idx and kinds[0] == "bad_arg":
                     bad = corrupt(args, rng)
                     do(name, bad, trainable=False)
                     pending_fix.append((name, args))
@@ -124,7 +154,9 @@ def realise(prompt, steps, rng, err):
                         moved["top"] = _n(args["top"] + rng.choice([560, 600, 800]) + args["height"])
                     r = do(name, moved, trainable=False)
                     sid = int(r.split("#")[1])
-                    pending_fix.append(("move_shape", {"id": sid, "left": args["left"], "top": args["top"]}))
+                    x0, y0, _, _ = sess._bbox(sid)
+                    dx, dy = moved["left"] - args["left"], moved["top"] - args["top"]
+                    pending_fix.append(("move_shape", {"id": sid, "left": _n(x0 - dx), "top": _n(y0 - dy)}))
                     injected = "off_slide"
                 else:
                     do(name, args)
@@ -155,6 +187,8 @@ def realise(prompt, steps, rng, err):
                    trainable=False)
             pending_fix.append(("delete_shape", {"id": int(r.split("#")[1])}))
             injected = "cover"
+        if pending_fix and n_fix is None:
+            n_fix = len(pending_fix)
         # an unfixed injection must be repaired before finishing
         new = [i for i in sess.items if i not in before]
         warns = sess.warnings(new)
@@ -178,6 +212,7 @@ def realise(prompt, steps, rng, err):
     segs.append([fmt_call("finish", {}), True])
     segs.append(["<|im_end|>\n", True])
     sess.call("finish", {})
+    sess.n_fix = n_fix or 0
     return segs, sess, injected
 
 
@@ -241,6 +276,23 @@ def _attr_tokens(a):
     return out
 
 
+def break_json(call_text, rng):
+    """Corrupt a tool call's JSON the way small models do."""
+    head, body, tail = call_text.split("\n")
+    k = rng.choice(["quote", "quote", "brace", "comma"])
+    if k == "quote":     # drop the opening quote of some keys: ,"top": -> , top":
+        keys = [m.start() for m in re.finditer(r',"[a-z_]+":', body)]
+        if keys:
+            for p in sorted(rng.sample(keys, min(len(keys), rng.randint(1, 3))), reverse=True):
+                body = body[:p + 1] + " " + body[p + 2:]
+            return "\n".join([head, body, tail])
+    if k == "comma":
+        p = body.find(",", body.find("arguments"))
+        if p > 0:
+            return "\n".join([head, body[:p] + body[p + 1:], tail])
+    return "\n".join([head, body[:-1], tail])  # missing closing brace
+
+
 def corrupt(args, rng):
     a = dict(args)
     k = rng.choice(["color", "type", "missing", "negative"])
@@ -269,10 +321,12 @@ def main():
     ap.add_argument("--chunk", type=int, default=6)
     ap.add_argument("--max-tok", type=int, default=3600)
     ap.add_argument("--seed", type=int, default=7)
+    ap.add_argument("--kinds", default="", help="mistake weights, e.g. off_slide_multi=3,bad_json=2,bad_arg=1")
     a = ap.parse_args()
     from transformers import AutoTokenizer
     tok = AutoTokenizer.from_pretrained("Qwen/Qwen3-0.6B")
     rng = random.Random(a.seed)
+    kw = {k: float(v) for k, v in (x.split("=") for x in a.kinds.split(",") if x)} or None
     os.makedirs(a.out, exist_ok=True)
     for split, fn, n in (("train", "train.jsonl", a.n), ("val", "val.jsonl", a.n_val)):
         src = [json.loads(l) for l in open(os.path.join(a.src, fn))]
@@ -283,7 +337,7 @@ def main():
                 break
             try:
                 steps = steps_from_dsl(r["dsl"], a.chunk, rng)
-                segs, sess, inj = realise(r["prompt"], steps, rng, a.err if split == "train" else 0.0)
+                segs, sess, inj = realise(r["prompt"], steps, rng, a.err if split == "train" else 0.0, kw)
             except Exception as ex:
                 stats["fail"] += 1
                 if stats["fail"] < 5:
@@ -295,7 +349,9 @@ def main():
                 if stats["fail"] < 5:
                     print("unexpected error", bad[:2])
                 continue
-            if inj is None and any("warning: " in t for t, _ in segs[1:]):
+            n_warn = sum(t.count("\nwarning: ") for t, _ in segs[1:])
+            want = {"off_slide": 1, "off_slide_multi": sess.n_fix, "cover": 1, "unplaced": 1}.get(inj, 0)
+            if n_warn != want:
                 stats["warn"] = stats.get("warn", 0) + 1     # clean art that trips a warning would teach ignoring it
                 continue
             ntok = sum(len(tok(t, add_special_tokens=False)["input_ids"]) for t, _ in segs)
