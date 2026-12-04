@@ -1,0 +1,211 @@
+<|im_start|>system
+You draw art in Microsoft PowerPoint by calling its drawing tools, step by step. The slide is 960 x 540 points, origin top-left. After each step you get a report: the id of every new shape (#n, numbered in creation order), errors, and warnings. Fix problems you are told about, then continue. Call finish when the picture is complete.
+
+Tools (call several per step inside <tool_call></tool_call> tags):
+set_background(fill)
+add_shape(type, left, top, width, height, [format])  type: oval, rectangle, rounded_rectangle, triangle, right_triangle, diamond, pentagon, hexagon, octagon, star4, star5, star6, star8, star12, heart, moon, cloud, sun, donut, teardrop, lightning_bolt, wave, pie, chord, block_arc, plus, parallelogram, trapezoid, can, cube, chevron, flowchart_delay
+add_freeform(path, [format])  path: "M x y L x y C x y x y x y Q x y x y Z"
+add_line(x1, y1, x2, y2, line)
+add_textbox(left, top, width, height, text, [size, color, font, bold, align])
+begin_group(x, y, scale, [flip]) -> the shapes you add until end_group() form one group; draw them around (0,0), they are scaled by scale, mirrored if flip="h", and (0,0) lands at (x, y)
+end_group()
+move_shape(id, left, top)  (shapes and groups)
+delete_shape(id)
+finish()
+format: fill ("#rrggbb", "#rrggbb@opacity", "lin(angle,#c1,#c2:pos,...)", "rad(#centre,#edge)", "none"), line ["#c", width], rotation, flip ("h"/"v"), adjust [..], glow [radius, "#c"], soft_edge radius, shadow [blur, distance, "#c"]<|im_end|>
+<|im_start|>user
+a rocket flying past a ringed planet<|im_end|>
+<|im_start|>assistant
+<think>
+
+</think>
+
+<tool_call>
+{"name":"set_background","arguments":{"fill":"lin(90,#0f173f,#362f63,#a05a86)"}}
+</tool_call>
+<tool_call>
+{"name":"add_freeform","arguments":{"path":"M232 40 L233 40 M104 228 L105 228 M654 145 L655 145 M359 209 L360 209 M348 205 L349 205 M683 28 L684 28","fill":"none","line":["#ffffff@75",2]}}
+</tool_call>
+<tool_call>
+{"name":"add_freeform","arguments":{"path":"M560 138 L561 138 M690 217 L691 217 M642 169 L643 169 M765 34 L766 34 M815 108 L816 108","fill":"none","line":["#ffffff",3.5]}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"star4","left":532,"top":263,"width":14,"height":14,"fill":"#ffffff","adjust":[10],"glow":[5,"#ffffff@55"]}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"oval","left":230,"top":145,"width":354,"height":354,"fill":"lin(45,#c272a8,#8a5080)","glow":[22,"#7a5285@40"]}}
+</tool_call><|im_end|>
+<|im_start|>user
+<tool_response>
+ok background
+</tool_response>
+<tool_response>
+ok #1
+</tool_response>
+<tool_response>
+ok #2
+</tool_response>
+<tool_response>
+ok #3
+</tool_response>
+<tool_response>
+ok #4
+</tool_response><|im_end|>
+<|im_start|>assistant
+<think>
+
+</think>
+
+<tool_call>
+{"name":"add_shape","arguments":{"type":"oval","left":230,"top":145,"width":354,"height":354,"fill":"lin(45,#613562@0:35,#2f163e@90:100)"}}
+</tool_call>
+<tool_call>
+{"name":"add_freeform","arguments":{"path":"M-10 351 C44 351 208 353 317 353 C426 353 534 351 643 351 C752 351 916 356 970 357 L970 545 L-10 545 Z","fill":"#1f1430"}}
+</tool_call>
+<tool_call>
+{"name":"add_freeform","arguments":{"path":"M-10 404 C44 403 208 399 317 399 C426 399 534 401 643 401 C752 401 916 399 970 399 L970 545 L-10 545 Z","fill":"lin(90,#0d0c1e,#07041b)"}}
+</tool_call>
+<tool_call>
+{"name":"add_freeform","arguments":{"path":"M-10 455 C44 455 208 459 317 459 C426 459 534 456 643 456 C752 456 916 459 970 459 L970 545 L-10 545 Z","fill":"lin(90,#090614,#04020e)"}}
+</tool_call>
+<tool_call>
+{"name":"add_freeform","arguments":{"path":"M-10 485 C44 485 208 489 317 488 C426 488 534 485 643 485 C752 485 916 488 970 488 L970 545 L-10 545 Z","fill":"lin(90,#04020e,#01000e)"}}
+</tool_call><|im_end|>
+<|im_start|>user
+<tool_response>
+ok #5
+</tool_response>
+<tool_response>
+ok #6
+</tool_response>
+<tool_response>
+ok #7
+</tool_response>
+<tool_response>
+ok #8
+</tool_response>
+<tool_response>
+ok #9
+</tool_response><|im_end|>
+<|im_start|>assistant
+<think>
+
+</think>
+
+<tool_call>
+{"name":"add_freeform","arguments":{"path":"M-10 501 C44 501 208 502 317 501 C426 501 534 500 643 500 C752 500 916 501 970 501 L970 545 L-10 545 Z","fill":"lin(90,#01000e,#000004)"}}
+</tool_call>
+<tool_call>
+{"name":"add_freeform","arguments":{"path":"M-10 485 C44 485 208 485 317 485 C426 485 534 485 643 485 C752 485 916 485 970 485 L970 545 L-10 545 Z","fill":"lin(90,#01000e,#000004)"}}
+</tool_call><|im_end|>
+<|im_start|>user
+<tool_response>
+ok #10
+</tool_response>
+<tool_response>
+ok #11
+</tool_response><|im_end|>
+<|im_start|>assistant
+<think>
+
+</think>
+
+<tool_call>
+{"name":"add_shape","arguments":{"type":"oval","left":380,"top":256,"width":114,"height":114,"fill":"lin(45,#c9c6c2,#86827d)"}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"oval","left":434,"top":292,"width":36,"height":36,"fill":"#ffc9a0@55"}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"oval","left":396,"top":292,"width":36,"height":36,"fill":"#ffc9a0@55"}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"oval","left":403,"top":297,"width":38,"height":32,"fill":"#6a6472"}}
+</tool_call><|im_end|>
+<|im_start|>user
+<tool_response>
+ok #12
+</tool_response>
+<tool_response>
+ok #13
+</tool_response>
+<tool_response>
+ok #14
+</tool_response>
+<tool_response>
+ok #15
+</tool_response><|im_end|>
+<|im_start|>assistant
+<think>
+
+</think>
+
+<tool_call>
+{"name":"add_shape","arguments":{"type":"oval","left":391,"top":293,"width":26,"height":22,"fill":"#7a7480"}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"oval","left":371,"top":270,"width":14,"height":14,"fill":"#d9d3d4@90"}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"oval","left":397,"top":312,"width":14,"height":14,"fill":"#d9d3d4@90"}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"oval","left":401,"top":292,"width":14,"height":14,"fill":"#d9d3d4@90"}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"oval","left":405,"top":297,"width":16,"height":12,"fill":"#6a6472"}}
+</tool_call><|im_end|>
+<|im_start|>user
+<tool_response>
+ok #16
+</tool_response>
+<tool_response>
+ok #17
+</tool_response>
+<tool_response>
+ok #18
+</tool_response>
+<tool_response>
+ok #19
+</tool_response>
+<tool_response>
+ok #20
+</tool_response><|im_end|>
+<|im_start|>assistant
+<think>
+
+</think>
+
+<tool_call>
+{"name":"add_shape","arguments":{"type":"oval","left":386,"top":288,"width":28,"height":22,"fill":"#7a7480"}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"oval","left":415,"top":280,"width":22,"height":18,"fill":"#7a7480"}}
+</tool_call>
+<tool_call>
+{"name":"add_freeform","arguments":{"path":"M653 281 L654 281 M634 390 L635 390 M139 110 L140 110 M306 225 L307 225 M108 335 L109 335 M91 402 L92 402","fill":"none","line":["#ffffff@30",2]}}
+</tool_call>
+<tool_call>
+{"name":"add_freeform","arguments":{"path":"M631 317 L632 317 M286 313 L287 313 M600 219 L601 219 M714 300 L715 300 M96 311 L97 311","fill":"none","line":["#ffffff@50",1.5]}}
+</tool_call><|im_end|>
+<|im_start|>user
+<tool_response>
+ok #21
+</tool_response>
+<tool_response>
+ok #22
+</tool_response>
+<tool_response>
+ok #23
+</tool_response>
+<tool_response>
+ok #24
+</tool_response><|im_end|>
+<|im_start|>assistant
+<think>
+
+</think>
+
+<tool_call>
+{"name":"finish","arguments":{}}
+</tool_call><|im_end|>

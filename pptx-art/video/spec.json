@@ -3,33 +3,46 @@
   {
    "type": "title",
    "title": "Art in real PowerPoint",
-   "subtitle": "a 0.6B language model, post-trained to draw with native shapes",
-   "say": "Can a small language model learn to make art inside real PowerPoint? Not pictures pasted onto a slide, but native shapes you can click, recolour and move. Here is what I built, and how well it works."
+   "subtitle": "a 0.6B model that draws with PowerPoint's own tools, step by step",
+   "say": "Can a small language model learn to make art inside PowerPoint, using PowerPoint's own drawing tools, the way a person would? Here is what I built, and how well it works."
   },
   {
    "type": "card",
-   "title": "Options explored",
+   "title": "Not a converter: a tool-using agent",
    "body": [
-    "Raw slide XML: about 7x more tokens, mostly boilerplate",
-    "python-pptx code: verbose, and no glow, soft edges or gradients",
-    "SVG, then convert: you end up with a picture, not shapes",
-    "Chosen: a compact one-shape-per-line language,",
-    "  compiled to native PowerPoint DrawingML"
+    "Version 1 wrote a whole picture as a file, in one shot",
+    "Now the model calls PowerPoint's shape commands one step at a time:",
+    "  add_shape, add_freeform, begin_group ... end_group, move_shape",
+    "After each step it reads a report: shape ids, errors, warnings",
+    "and fixes what went wrong before carrying on"
    ],
-   "say": "First, the format. Raw slide XML is about seven times longer than it needs to be. Python code and SVG both lose the effects that make PowerPoint art look good. So the model writes a compact shape language, one shape per line, which a compiler turns into native PowerPoint shapes, with gradients, transparency, glow and soft edges."
+   "say": "My first version wrote the whole picture as a file in one go, which is really a converter. So I rebuilt it as an agent. The model calls PowerPoint's shape commands, one step at a time. After every step it gets a report back, with the new shape ids, any errors, and warnings like a shape that fell off the slide, and it fixes those before carrying on."
   },
   {
-   "type": "build",
-   "prompt": "a penguin and a snowman in a snowy forest at night",
-   "art": "assets/penguin_cabin.art",
-   "note": "Every line on the left is one native PowerPoint shape. The cabin and the penguin are groups.",
-   "say": "This is the fine-tuned model drawing a slide, shape by shape. The cabin and the penguin are groups: each is drawn in its own little coordinate frame and then placed on the slide. That one change made characters far more coherent."
+   "type": "agent",
+   "transcript": "assets/agent/r4_004.txt",
+   "prompt": "make a frog on a lily pad",
+   "label": "held-out test prompt \u00b7 round-4 model \u00b7 one sample, unedited",
+   "say": "Here it is on a test prompt. A sky, hills, a sun and a cloud, then the frog, drawn as one group around its own little origin. At the end it forgets to close the group. The report warns it, and the next step calls end group. Then it finishes.",
+   "min_seconds": 16
   },
   {
    "type": "image",
-   "path": "assets/impress.png",
-   "title": "Opened in LibreOffice Impress: a real, editable deck",
-   "say": "And it really is a presentation file. Here it is open in LibreOffice Impress. The background is a native gradient, and every shape can be selected and edited."
+   "path": "assets/impress_frog.png",
+   "title": "The result: a real, editable PowerPoint slide",
+   "say": "The output is a real presentation file made of native shapes, shown here in LibreOffice Impress, plus a macro that replays the same calls in desktop PowerPoint."
+  },
+  {
+   "type": "card",
+   "title": "Training data, built from scratch",
+   "body": [
+    "76 procedural art generators + 45 public-domain paintings fitted with shapes",
+    "Each artwork turned into a tool-calling session, step by step",
+    "Reports come from the live environment, exactly as at test time",
+    "Some sessions get an injected mistake that the next step repairs",
+    "  (the mistake is masked from the loss: learn the fix, not the error)"
+   ],
+   "say": "There is no dataset of PowerPoint art, so I made one. Seventy-six randomised generators and forty-five famous public-domain paintings give correct artworks with captions. Each one is turned into a tool-calling session, replayed through the real environment. Some sessions get a deliberate mistake, like a shape pushed off the slide, and the next step repairs it. The mistake itself is hidden from training, so the model learns the fix, not the error."
   },
   {
    "type": "grid",
@@ -45,41 +58,88 @@
     "assets/train_6.art",
     "assets/train_7.art"
    ],
-   "say": "There is no dataset of PowerPoint art, so I wrote one. Seventy-six randomised generators draw animals, landscapes, still lifes, space scenes, design styles and homages to famous paintings, each with a matching caption. Public-domain paintings were also fitted directly with translucent shapes."
+   "say": "Here are some of the training artworks: animals, landscapes, design styles and homages to famous paintings."
+  },
+  {
+   "type": "agent",
+   "transcript": "assets/agent/show_014.txt",
+   "prompt": "a Kandinsky-inspired composition of circles",
+   "label": "showcase prompt \u00b7 round-4 model \u00b7 one sample, unedited",
+   "say": "Here it fixes three problems at once. Two circles land below the slide, and a big shape covers everything. The report lists all three, and the next step moves each one back.",
+   "min_seconds": 15
   },
   {
    "type": "card",
-   "title": "Training, on a 4-core CPU",
+   "title": "Four rounds of training, on a 4-core CPU",
    "body": [
-    "Qwen3-0.6B + LoRA (rank 64, 40M trainable parameters)",
-    "Round 1: 3,225 examples, flat coordinates",
-    "Round 2: 2,400 examples with grouped objects",
-    "and compositional scenes, continued from round 1",
-    "About 13 hours of CPU training in total, no GPU"
+    "Qwen3-0.6B + LoRA (40M trainable parameters), about 24 CPU-hours",
+    "Rounds 1-2: one-shot shape language",
+    "Round 3: tool calls, but groups needed ids the model could not know yet",
+    "Round 4: begin_group ... end_group, plus multi-shape and bad-JSON fixes"
    ],
-   "say": "Training used Qwen three, six hundred million parameters, with a LoRA adapter, on nothing but a four core CPU. Round one learned backgrounds and palettes well, but its animals fell apart. Round two retrained on grouped objects and mixed scenes."
+   "say": "Everything trained on a four core CPU, about twenty-four hours in all. Round three was the first tool-calling model, and it taught me a lesson: to group an object it had to name shape ids it had not been told yet, so almost every picture lost its subject. Round four replaced that with begin group and end group, and added training on fixing several problems at once."
   },
   {
-   "type": "compare",
-   "prompt": "cozy cabin in snowy woods at night",
-   "left": "assets/cabin_r1.art",
-   "right": "assets/cabin_r2.art",
-   "left_label": "round 1",
-   "right_label": "round 2 (groups)",
-   "say": "Here is the difference on a prompt the model never saw in training. Round one gives a starry sky and no cabin. Round two draws the cabin in the snow."
-  },
-  {
-   "type": "compare",
-   "prompt": "a penguin wearing a red scarf",
-   "left": "assets/base.art",
-   "right": "assets/base_r2.art",
-   "left_label": "Qwen3-0.6B, prompted",
-   "right_label": "fine-tuned",
-   "say": "And here is the untuned base model on another new prompt, given the full shape language in its instructions. It returns a single red rectangle. Most of its slides are a copy of the example sun in its instructions, or a few loose shapes."
+   "type": "image",
+   "path": "results_tools.png",
+   "title": "Round 3 vs round 4: 48 test prompts, one sample each",
+   "say": "The fix worked. Valid slides went from about half to ninety-two and eighty-three percent, tool errors dropped to almost zero, and far fewer slides end with problems left unfixed. But how well the picture matches the prompt barely moved, and is still a little behind the one-shot model."
   },
   {
    "type": "grid",
-   "title": "Famous art, as native shapes",
+   "title": "Round-4 results (one sample per prompt)",
+   "cols": 3,
+   "arts": [
+    "assets/agent/r4_004.pptx",
+    "assets/agent/r4_047.pptx",
+    "assets/agent/r4_010.pptx",
+    "assets/agent/r4_033.pptx",
+    "assets/agent/r4_008.pptx",
+    "assets/agent/show_007.pptx"
+   ],
+   "prompts": [
+    "a frog on a lily pad",
+    "fireworks over a river at night",
+    "a mondrian-style grid",
+    "a tropical island at sunset",
+    "planets lined up beside a giant sun",
+    "a rocket past a ringed planet"
+   ],
+   "say": "Some round four results, one sample each. Backgrounds, skies and grouped characters work well."
+  },
+  {
+   "type": "agent",
+   "transcript": "assets/agent/r4_047.txt",
+   "prompt": "fireworks over a river at night",
+   "label": "novel test prompt \u00b7 round-4 model \u00b7 one sample, unedited",
+   "say": "One more. A spark lands off the right edge, the report flags it, and the model moves it back onto the slide.",
+   "min_seconds": 12
+  },
+  {
+   "type": "grid",
+   "title": "Where it still fails",
+   "cols": 3,
+   "arts": [
+    "assets/agent/r4_028.pptx",
+    "assets/agent/r4_044.pptx",
+    "assets/agent/r4_012.pptx",
+    "assets/agent/show_009.pptx",
+    "assets/agent/show_021.pptx",
+    "assets/agent/r4_037.pptx"
+   ],
+   "prompts": [
+    "asked: a whale under a full moon",
+    "asked: a sleepy cat on a rug",
+    "asked: a golden planet",
+    "asked: a whale spouting water",
+    "asked: coffee on a rainy day",
+    "asked: a cherry blossom tree"
+   ],
+   "say": "It is far from solved. When the model is unsure of a subject, it draws one it knows: a whale becomes a penguin, a cat becomes a cabin, a planet becomes a fox. And sometimes it repeats a fix that does not work until it runs out of steps."
+  },
+  {
+   "type": "grid",
+   "title": "For comparison: round 2, the one-shot model (best of 4)",
    "cols": 2,
    "arts": [
     "assets/starry.art",
@@ -87,66 +147,19 @@
     "assets/scream.art",
     "assets/kandinsky.art"
    ],
-   "say": "Famous art is where it shines. Starry Night, the Great Wave, the Scream, and a Kandinsky study of circles, all made of editable PowerPoint shapes."
-  },
-  {
-   "type": "build",
-   "prompt": "The Starry Night by Van Gogh",
-   "art": "assets/starry.art",
-   "say": "Here is Starry Night being built: the gradient sky, the swirls, the glowing stars, the village, and the cypress last."
-  },
-  {
-   "type": "grid",
-   "title": "More from the fine-tuned model (best of 4 samples)",
-   "cols": 3,
-   "arts": [
-    "assets/penguin_lake.art",
-    "assets/birds.art",
-    "assets/synthwave.art",
-    "assets/mandala.art",
-    "assets/bouquet.art",
-    "assets/fireworks.art"
-   ],
-   "say": "A few more. For each prompt the model draws four samples, and the best one is kept."
-  },
-  {
-   "type": "image",
-   "path": "assets/results.png",
-   "title": "Evaluation: 24 held-out and 24 novel prompts",
-   "say": "On forty-eight test prompts, the fine-tuned model draws about thirty shapes per slide, against two to five for the base model, and eighty-three to ninety-three percent of its slides have no errors at all, against forty to fifty. CLIP, which scores how well an image matches its prompt, rises too, but it is a blunt judge: even nearly empty slides score around twenty. Round two beats round one on every score except the error-free rate on new prompts, and the dataset's own art, in grey, shows how much headroom is left."
-  },
-  {
-   "type": "grid",
-   "title": "Where it still fails",
-   "cols": 3,
-   "arts": [
-    "assets/fail_fox.art",
-    "assets/fail_coffee.art",
-    "assets/fail_rocket.art",
-    "assets/fail_whale.art",
-    "assets/fail_ufo.art",
-    "assets/fail_klimt.art"
-   ],
-   "prompts": [
-    "asked: a fox and a hot air balloon",
-    "asked: coffee on a rainy day",
-    "asked: a rocket past a ringed planet",
-    "asked: a whale spouting water",
-    "asked: a UFO over the desert",
-    "asked: a Klimt-style pattern"
-   ],
-   "say": "It is not solved. On unfamiliar prompts the model often swaps in a subject it knows, like a bear instead of a fox, or a penguin instead of a coffee cup, and some prompts just come out empty."
+   "say": "For comparison, here is the earlier one-shot model at its best, on famous art. Its pictures are still a little better. The tool-using model is more reliable and fixes its own mistakes, but it has not yet learned to draw better."
   },
   {
    "type": "card",
    "title": "Next steps",
    "body": [
     "A bigger base model (4B to 8B) on GPUs, e.g. on Modal",
-    "Reinforcement learning with a CLIP or aesthetic reward",
-    "More compositional training data",
-    "Check every file in desktop PowerPoint"
+    "Show the model a thumbnail of the slide after each step",
+    "Reinforcement learning in the live tool environment,",
+    "  rewarding prompt match and penalising unfixed warnings",
+    "Run the exported macro in desktop PowerPoint"
    ],
-   "say": "The clearest next step is a bigger model trained on GPUs, for example on Modal, followed by reinforcement learning that rewards how well the slide matches the prompt. Everything here, the language, the dataset, the training and the evaluation, is in the repository."
+   "say": "Next: a bigger model on GPUs, for example on Modal. Showing the model a thumbnail of the slide after each step, so it can see a wrong subject, not just wrong coordinates. And reinforcement learning in the live tool environment, rewarding how well the slide matches the prompt."
   }
  ]
 }

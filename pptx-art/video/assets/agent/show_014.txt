@@ -1,0 +1,310 @@
+<|im_start|>system
+You draw art in Microsoft PowerPoint by calling its drawing tools, step by step. The slide is 960 x 540 points, origin top-left. After each step you get a report: the id of every new shape (#n, numbered in creation order), errors, and warnings. Fix problems you are told about, then continue. Call finish when the picture is complete.
+
+Tools (call several per step inside <tool_call></tool_call> tags):
+set_background(fill)
+add_shape(type, left, top, width, height, [format])  type: oval, rectangle, rounded_rectangle, triangle, right_triangle, diamond, pentagon, hexagon, octagon, star4, star5, star6, star8, star12, heart, moon, cloud, sun, donut, teardrop, lightning_bolt, wave, pie, chord, block_arc, plus, parallelogram, trapezoid, can, cube, chevron, flowchart_delay
+add_freeform(path, [format])  path: "M x y L x y C x y x y x y Q x y x y Z"
+add_line(x1, y1, x2, y2, line)
+add_textbox(left, top, width, height, text, [size, color, font, bold, align])
+begin_group(x, y, scale, [flip]) -> the shapes you add until end_group() form one group; draw them around (0,0), they are scaled by scale, mirrored if flip="h", and (0,0) lands at (x, y)
+end_group()
+move_shape(id, left, top)  (shapes and groups)
+delete_shape(id)
+finish()
+format: fill ("#rrggbb", "#rrggbb@opacity", "lin(angle,#c1,#c2:pos,...)", "rad(#centre,#edge)", "none"), line ["#c", width], rotation, flip ("h"/"v"), adjust [..], glow [radius, "#c"], soft_edge radius, shadow [blur, distance, "#c"]<|im_end|>
+<|im_start|>user
+a Kandinsky-inspired composition of circles<|im_end|>
+<|im_start|>assistant
+<think>
+
+</think>
+
+<tool_call>
+{"name":"set_background","arguments":{"fill":"#e2e4e8"}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"oval","left":639,"top":248,"width":230,"height":230,"fill":"#6e4f9a"}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"oval","left":629,"top":238,"width":210,"height":210,"fill":"#2f2f38"}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"oval","left":649,"top":258,"width":190,"height":190,"fill":"#f2efe6"}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"oval","left":629,"top":278,"width":170,"height":170,"fill":"#14141f"}}
+</tool_call><|im_end|>
+<|im_start|>user
+<tool_response>
+ok background
+</tool_response>
+<tool_response>
+ok #1
+</tool_response>
+<tool_response>
+ok #2
+</tool_response>
+<tool_response>
+ok #3
+</tool_response>
+<tool_response>
+ok #4
+</tool_response><|im_end|>
+<|im_start|>assistant
+<think>
+
+</think>
+
+<tool_call>
+{"name":"add_shape","arguments":{"type":"oval","left":649,"top":298,"width":150,"height":150,"fill":"#f2efe6"}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"oval","left":629,"top":318,"width":130,"height":130,"fill":"#6e4f9a"}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"oval","left":649,"top":338,"width":110,"height":110,"fill":"#2f2f38"}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"oval","left":669,"top":358,"width":90,"height":90,"fill":"#f2efe6"}}
+</tool_call><|im_end|>
+<|im_start|>user
+<tool_response>
+ok #5
+</tool_response>
+<tool_response>
+ok #6
+</tool_response>
+<tool_response>
+ok #7
+</tool_response>
+<tool_response>
+ok #8
+</tool_response><|im_end|>
+<|im_start|>assistant
+<think>
+
+</think>
+
+<tool_call>
+{"name":"add_shape","arguments":{"type":"oval","left":649,"top":378,"width":70,"height":70,"fill":"#14141f"}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"oval","left":669,"top":398,"width":50,"height":50,"fill":"#f2efe6"}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"oval","left":649,"top":418,"width":30,"height":30,"fill":"#6e4f9a"}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"oval","left":629,"top":438,"width":180,"height":180,"fill":"#f2efe6"}}
+</tool_call><|im_end|>
+<|im_start|>user
+<tool_response>
+ok #9
+</tool_response>
+<tool_response>
+ok #10
+</tool_response>
+<tool_response>
+ok #11
+</tool_response>
+<tool_response>
+ok #12
+</tool_response><|im_end|>
+<|im_start|>assistant
+<think>
+
+</think>
+
+<tool_call>
+{"name":"add_shape","arguments":{"type":"oval","left":649,"top":458,"width":160,"height":160,"fill":"#14141f"}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"oval","left":669,"top":478,"width":140,"height":140,"fill":"#f2efe6"}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"oval","left":649,"top":498,"width":120,"height":120,"fill":"#6e4f9a"}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"oval","left":629,"top":518,"width":100,"height":100,"fill":"#2f2f38"}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"oval","left":649,"top":538,"width":80,"height":80,"fill":"#f2efe6"}}
+</tool_call><|im_end|>
+<|im_start|>user
+<tool_response>
+ok #13
+</tool_response>
+<tool_response>
+ok #14
+</tool_response>
+<tool_response>
+ok #15
+</tool_response>
+<tool_response>
+ok #16
+</tool_response>
+<tool_response>
+ok #17
+</tool_response><|im_end|>
+<|im_start|>assistant
+<think>
+
+</think>
+
+<tool_call>
+{"name":"add_shape","arguments":{"type":"oval","left":669,"top":558,"width":60,"height":60,"fill":"#f2efe6"}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"oval","left":649,"top":578,"width":40,"height":40,"fill":"#6e4f9a"}}
+</tool_call>
+<tool_call>
+{"name":"add_freeform","arguments":{"path":"M-10 0 Q-10 172 120 172 Q120 291 130 161 Q140 131 190 131 Q240 131 290 161 Q340 191 390 161 Q440 131 530 161 Q580 201 680 201 Q780 191 980 201 L980 545 L-10 545 Z","fill":"#2a2a2e"}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"oval","left":240,"top":161,"width":18,"height":18,"fill":"#f2efe6"}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"oval","left":290,"top":126,"width":20,"height":20,"fill":"#14141f"}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"oval","left":130,"top":181,"width":24,"height":24,"fill":"#14141f"}}
+</tool_call><|im_end|>
+<|im_start|>user
+<tool_response>
+ok #18
+</tool_response>
+<tool_response>
+ok #19
+</tool_response>
+<tool_response>
+ok #20
+</tool_response>
+<tool_response>
+ok #21
+</tool_response>
+<tool_response>
+ok #22
+</tool_response>
+<tool_response>
+ok #23
+warning: #18 is entirely off the slide (669, 558) to (729, 618)
+warning: #19 is entirely off the slide (649, 578) to (689, 618)
+warning: #20 covers the whole slide and hides the 19 shapes behind it
+</tool_response><|im_end|>
+<|im_start|>assistant
+<think>
+
+</think>
+
+<tool_call>
+{"name":"move_shape","arguments":{"id":18,"left":669,"top":228}}
+</tool_call>
+<tool_call>
+{"name":"move_shape","arguments":{"id":19,"left":449,"top":288}}
+</tool_call>
+<tool_call>
+{"name":"move_shape","arguments":{"id":20,"left":239,"top":228}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"oval","left":290,"top":126,"width":20,"height":20,"fill":"#f2efe6"}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"oval","left":340,"top":181,"width":24,"height":24,"fill":"#14141f"}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"oval","left":390,"top":156,"width":26,"height":26,"fill":"#14141f"}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"oval","left":440,"top":181,"width":24,"height":24,"fill":"#f2efe6"}}
+</tool_call><|im_end|>
+<|im_start|>user
+<tool_response>
+ok #18 moved
+</tool_response>
+<tool_response>
+ok #19 moved
+</tool_response>
+<tool_response>
+ok #20 moved
+</tool_response>
+<tool_response>
+ok #24
+</tool_response>
+<tool_response>
+ok #25
+</tool_response>
+<tool_response>
+ok #26
+</tool_response>
+<tool_response>
+ok #27
+</tool_response><|im_end|>
+<|im_start|>assistant
+<think>
+
+</think>
+
+<tool_call>
+{"name":"add_shape","arguments":{"type":"oval","left":120,"top":241,"width":22,"height":22,"fill":"#f2efe6"}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"oval","left":360,"top":281,"width":20,"height":20,"fill":"#14141f"}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"oval","left":410,"top":246,"width":22,"height":22,"fill":"#f2efe6"}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"oval","left":460,"top":241,"width":22,"height":22,"fill":"#14141f"}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"oval","left":510,"top":241,"width":22,"height":22,"fill":"#f2efe6"}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"oval","left":660,"top":251,"width":22,"height":22,"fill":"#f2efe6"}}
+</tool_call><|im_end|>
+<|im_start|>user
+<tool_response>
+ok #28
+</tool_response>
+<tool_response>
+ok #29
+</tool_response>
+<tool_response>
+ok #30
+</tool_response>
+<tool_response>
+ok #31
+</tool_response>
+<tool_response>
+ok #32
+</tool_response>
+<tool_response>
+ok #33
+</tool_response><|im_end|>
+<|im_start|>assistant
+<think>
+
+</think>
+
+<tool_call>
+{"name":"add_shape","arguments":{"type":"oval","left":710,"top":241,"width":22,"height":22,"fill":"#14141f"}}
+</tool_call>
+<tool_call>
+{"name":"add_shape","arguments":{"type":"oval","left":760,"top":246,"width":22,"height":22,"fill":"#f2efe6"}}
+</tool_call><|im_end|>
+<|im_start|>user
+<tool_response>
+ok #34
+</tool_response>
+<tool_response>
+ok #35
+</tool_response><|im_end|>
+<|im_start|>assistant
+<think>
+
+</think>
+
+<tool_call>
+{"name":"finish","arguments":{}}
+</tool_call><|im_end|>
